@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard — Academic Facilitator</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --earth: #1a1008;
+            --ochre: #c8780a;
+            --terr: #b84a1e;
+            --gold: #e8a820;
+            --cream: #f8f2e4;
+            --sand: #ede4d0;
+            --sage: #4a6a3a;
+            --teal: #1a6060;
+            --muted: #7a6a50;
+            --faint: #b0a090;
+            --border: #e2ddd4;
+            --kente1: #c8780a;
+            --kente2: #b84a1e;
+            --kente3: #1a6060;
+            --kente4: #2a4a80;
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--sand);
+            min-height: 100vh;
+            color: var(--earth);
+        }
+
+        .nav {
+            height: 60px;
+            background: var(--earth);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(200, 120, 10, .18);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, .3);
+        }
+
+        .nav-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--cream);
+            text-decoration: none;
+        }
+
+        .nav-logo em {
+            color: var(--gold);
+            font-style: italic;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-user {
+            font-size: 13px;
+            color: rgba(248, 242, 228, .7);
+            font-family: 'Lora', serif;
+            font-style: italic;
+        }
+
+        #studentName {
+            color: var(--gold);
+            font-style: normal;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+        }
+
+        .btn-nav {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            background: transparent;
+            border: 1px solid rgba(232, 168, 32, .4);
+            color: var(--cream);
+            padding: 7px 18px;
+            border-radius: 2px;
+            cursor: pointer;
+            letter-spacing: .3px;
+            transition: all .2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-nav:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .btn-nav-filled {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--ochre);
+            color: var(--cream);
+            border: none;
+            padding: 7px 18px;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: background .2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-nav-filled:hover {
+            background: var(--gold);
+        }
+
+        .kente-stripe {
+            height: 5px;
+            background: repeating-linear-gradient(90deg, var(--kente1) 0, var(--kente1) 18px, var(--kente4) 18px, var(--kente4) 36px, var(--kente3) 36px, var(--kente3) 54px, var(--gold) 54px, var(--gold) 72px, var(--kente2) 72px, var(--kente2) 90px, var(--earth) 90px, var(--earth) 108px, var(--gold) 108px, var(--gold) 126px);
+        }
+
+        .page-header {
+            background: var(--earth);
+            padding: 28px 40px 24px;
+            border-bottom: 1px solid rgba(200, 120, 10, .15);
+        }
+
+        .page-header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--cream);
+            margin-bottom: 4px;
+        }
+
+        .page-title em {
+            color: var(--gold);
+            font-style: italic;
+        }
+
+        .page-subtitle {
+            font-family: 'Lora', serif;
+            font-style: italic;
+            color: rgba(248, 242, 228, .55);
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 40px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 2px;
+            border: 1px solid rgba(200, 120, 10, .1);
+            box-shadow: 0 2px 12px rgba(26, 16, 8, .06);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--ochre);
+        }
+
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            font-weight: 900;
+            color: var(--ochre);
+            margin-bottom: 4px;
+            line-height: 1;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .rating-stars {
+            margin-top: 8px;
+            font-size: 16px;
+            letter-spacing: 2px;
+        }
+
+        /* Charts row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 2px;
+            border: 1px solid rgba(200, 120, 10, .1);
+            box-shadow: 0 2px 12px rgba(26, 16, 8, .06);
+            overflow: hidden;
+        }
+
+        .chart-head {
+            padding: 16px 24px 14px;
+            border-bottom: 1px solid var(--border);
+            background: var(--sand);
+        }
+
+        .chart-eyebrow {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--ochre);
+            margin-bottom: 3px;
+        }
+
+        .chart-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--earth);
+        }
+
+        .chart-body {
+            padding: 20px;
+        }
+
+        .chart-canvas-wrap {
+            position: relative;
+            height: 220px;
+        }
+
+        /* Section */
+        .section {
+            background: white;
+            border-radius: 2px;
+            border: 1px solid rgba(200, 120, 10, .1);
+            box-shadow: 0 2px 12px rgba(26, 16, 8, .06);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .section-head {
+            padding: 16px 24px 14px;
+            border-bottom: 1px solid var(--border);
+            background: var(--sand);
+        }
+
+        .section-eyebrow {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--ochre);
+            margin-bottom: 3px;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--earth);
+        }
+
+        .section-body {
+            padding: 20px 24px;
+        }
+
+        /* Topics */
+        .topic-item {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--sand);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topic-item:last-child {
+            border-bottom: none;
+        }
+
+        .topic-text {
+            flex: 1;
+            color: var(--earth);
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .count-badge {
+            background: var(--ochre);
+            color: var(--cream);
+            padding: 3px 10px;
+            border-radius: 2px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Queries */
+        .query-item {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--sand);
+        }
+
+        .query-item:last-child {
+            border-bottom: none;
+        }
+
+        .query-q {
+            font-weight: 600;
+            color: var(--earth);
+            margin-bottom: 5px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .query-meta {
+            font-size: 12px;
+            color: var(--muted);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .conf-badge {
+            padding: 3px 10px;
+            border-radius: 2px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+        }
+
+        .conf-badge.high {
+            background: rgba(74, 106, 58, .12);
+            color: var(--sage);
+        }
+
+        .conf-badge.medium {
+            background: rgba(232, 168, 32, .15);
+            color: #7a5500;
+        }
+
+        .conf-badge.low {
+            background: rgba(184, 74, 30, .12);
+            color: var(--terr);
+        }
+
+        /* Ratings */
+        .rating-item {
+            padding: 15px;
+            border: 1px solid var(--sand);
+            border-radius: 2px;
+            margin-bottom: 10px;
+            transition: border-color .2s;
+        }
+
+        .rating-item:hover {
+            border-color: rgba(200, 120, 10, .3);
+        }
+
+        .rating-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .rating-stars-lg {
+            color: var(--gold);
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        .rating-comment {
+            color: var(--muted);
+            font-style: italic;
+            font-family: 'Lora', serif;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .rating-meta {
+            font-size: 12px;
+            color: var(--faint);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--faint);
+            font-family: 'Lora', serif;
+            font-style: italic;
+            font-size: 13px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--faint);
+            font-style: italic;
+            font-size: 13px;
+        }
+
+        @media(max-width:900px) {
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width:768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .nav {
+                padding: 0 20px;
+            }
+
+            .page-header {
+                padding: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="nav">
+        <a class="nav-logo" href="index.html">Academic <em>Facilitator</em></a>
+        <div class="nav-right">
+            <span class="nav-user">Student: <span id="studentName">Loading…</span></span>
+            <a class="btn-nav-filled" href="student_interface.html">Ask Questions</a>
+            <button class="btn-nav" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+    <div class="kente-stripe"></div>
+    <div class="page-header">
+        <div class="page-header-inner">
+            <p class="page-subtitle">Your Learning Journey</p>
+            <h1 class="page-title">Student <em>Dashboard</em></h1>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalQueries">-</div>
+                <div class="stat-label">Questions Asked</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="avgRating">-</div>
+                <div class="stat-label">Average Rating</div>
+                <div class="rating-stars" id="ratingStars"></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="ratingCount">-</div>
+                <div class="stat-label">Teacher Ratings</div>
+            </div>
+        </div>
+
+        <!-- Charts: confidence doughnut + topics horizontal bar -->
+        <div class="charts-row">
+            <div class="chart-card">
+                <div class="chart-head">
+                    <div class="chart-eyebrow">Analytics</div>
+                    <div class="chart-title">Query Confidence Breakdown</div>
+                </div>
+                <div class="chart-body">
+                    <div class="chart-canvas-wrap"><canvas id="confChart"></canvas></div>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-head">
+                    <div class="chart-eyebrow">Topics</div>
+                    <div class="chart-title">Most Frequent Questions</div>
+                </div>
+                <div class="chart-body">
+                    <div class="chart-canvas-wrap"><canvas id="topicsChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-head">
+                <div class="section-eyebrow">History</div>
+                <div class="section-title">Recent Questions</div>
+            </div>
+            <div class="section-body">
+                <div id="recentQueries">
+                    <div class="loading">Loading…</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-head">
+                <div class="section-eyebrow">Feedback</div>
+                <div class="section-title">Teacher Feedback</div>
+            </div>
+            <div class="section-body">
+                <div id="recentRatings">
+                    <div class="loading">Loading…</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = window.location.protocol + '//' + window.location.hostname + ':8000';
+        const SESSION = localStorage.getItem('session_id');
+        let currentUser = null;
+        let confChartInst = null, topicsChartInst = null;
+
+        window.addEventListener('load', async () => {
+            const cached = JSON.parse(localStorage.getItem('user') || 'null');
+            if (!SESSION) { window.location.href = 'login.html'; return; }
+            try {
+                const r = await fetch(`${API_URL}/auth/me?session_id=${SESSION}`);
+                const d = await r.json();
+                if (!d.success) { localStorage.removeItem('session_id'); window.location.href = 'login.html'; return; }
+                if (d.user.role !== 'student') {
+                    // admin@admin.com has role='lecturer' — redirect accordingly
+                    if (d.user.email === 'admin@admin.com') { window.location.href = 'admin_dashboard.html'; return; }
+                    window.location.href = 'teacher_dashboard.html'; return;
+                }
+                currentUser = d.user; localStorage.setItem('user', JSON.stringify(d.user));
+            } catch {
+                if (cached && cached.role === 'student') currentUser = cached;
+                else { window.location.href = 'login.html'; return; }
+            }
+            document.getElementById('studentName').textContent = currentUser.full_name;
+            loadDashboard();
+        });
+
+        async function loadDashboard() {
+            try {
+                const r = await fetch(`${API_URL}/api/student/stats?session_id=${SESSION}`);
+                if (!r.ok) throw new Error();
+                const data = await r.json();
+                if (data.error) throw new Error(data.error);
+
+                /* Stats — backend returns: total_queries, avg_rating, rating_count, confidence_stats, frequent_topics, recent_queries, recent_ratings */
+                document.getElementById('totalQueries').textContent = data.total_queries ?? 0;
+                const avg = data.avg_rating || 0;
+                document.getElementById('avgRating').textContent = avg ? avg.toFixed(1) : '—';
+                document.getElementById('ratingCount').textContent = data.rating_count ?? 0;
+                if (avg) document.getElementById('ratingStars').textContent = '⭐'.repeat(Math.round(avg));
+
+                renderConfChart(data.confidence_stats || {});
+                renderTopicsChart(data.frequent_topics || []);
+                renderRecentQueries(data.recent_queries || []);
+                renderRatings(data.recent_ratings || []);
+            } catch {
+                document.getElementById('totalQueries').textContent = '0';
+                document.getElementById('avgRating').textContent = '—';
+                document.getElementById('ratingCount').textContent = '0';
+                renderConfChart({}); renderTopicsChart([]);
+                renderRecentQueries([]); renderRatings([]);
+            }
+        }
+
+        const TOOLTIP_OPTS = {
+            backgroundColor: 'rgba(26,16,8,.92)', titleColor: '#e8a820', bodyColor: '#f8f2e4',
+            padding: 12, titleFont: { family: "'Playfair Display',serif", size: 13 }, bodyFont: { family: "'DM Sans',sans-serif", size: 12 }
+        };
+
+        function renderConfChart(stats) {
+            if (confChartInst) { confChartInst.destroy(); confChartInst = null; }
+            const wrap = document.getElementById('confChart').parentElement;
+            const high = stats.high || 0, medium = stats.medium || 0, low = stats.low || 0;
+            const total = high + medium + low;
+            if (!total) { wrap.innerHTML = '<div class="empty-state">Ask some questions to see your confidence stats!</div>'; return; }
+            const ctx = document.getElementById('confChart');
+            confChartInst = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['High', 'Medium', 'Low'],
+                    datasets: [{ data: [high, medium, low], backgroundColor: ['rgba(74,106,58,.85)', 'rgba(232,168,32,.85)', 'rgba(184,74,30,.85)'], borderColor: '#fff', borderWidth: 3, hoverOffset: 6 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '60%',
+                    plugins: {
+                        legend: { display: true, position: 'bottom', labels: { padding: 16, color: '#1a1008', font: { size: 12, family: "'DM Sans',sans-serif", weight: '600' } } },
+                        tooltip: { ...TOOLTIP_OPTS, displayColors: true, callbacks: { label: ctx => `  ${ctx.label}: ${ctx.parsed} (${((ctx.parsed / total) * 100).toFixed(1)}%)` } }
+                    }
+                }
+            });
+        }
+
+        function renderTopicsChart(topics) {
+            if (topicsChartInst) { topicsChartInst.destroy(); topicsChartInst = null; }
+            const wrap = document.getElementById('topicsChart').parentElement;
+            if (!topics.length) { wrap.innerHTML = '<div class="empty-state">No repeated topics yet</div>'; return; }
+            const ctx = document.getElementById('topicsChart');
+            const top = topics.slice(0, 6);
+            topicsChartInst = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: top.map(t => t.question.length > 32 ? t.question.slice(0, 32) + '…' : t.question),
+                    datasets: [{ data: top.map(t => t.count), backgroundColor: top.map((_, i) => `rgba(26,96,96,${0.9 - i * 0.08})`), borderRadius: 2, borderSkipped: false }]
+                },
+                options: {
+                    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { ...TOOLTIP_OPTS, displayColors: false } },
+                    scales: {
+                        x: { beginAtZero: true, ticks: { stepSize: 1, color: '#7a6a50', font: { size: 11, family: "'DM Sans',sans-serif" } }, grid: { color: 'rgba(226,221,212,.4)', drawBorder: false } },
+                        y: { ticks: { color: '#1a1008', font: { size: 11, family: "'DM Sans',sans-serif" } }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function renderRecentQueries(queries) {
+            const c = document.getElementById('recentQueries');
+            if (!queries.length) { c.innerHTML = '<div class="empty-state">No questions yet. Start asking!</div>'; return; }
+            c.innerHTML = queries.map(q => `
+    <div class="query-item">
+      <div class="query-q">${esc(q.question)}</div>
+      <div class="query-meta">
+        <span>${fmtTime(q.timestamp)}</span>
+        <span class="conf-badge ${q.confidence || ''}">${q.confidence || '—'} confidence</span>
+        <span>${q.sources_count || 0} sources</span>
+      </div>
+    </div>`).join('');
+        }
+
+        function renderRatings(ratings) {
+            const c = document.getElementById('recentRatings');
+            if (!ratings.length) { c.innerHTML = '<div class="empty-state">No teacher ratings yet</div>'; return; }
+            c.innerHTML = ratings.map(r => `
+    <div class="rating-item">
+      <div class="rating-stars-lg">${'⭐'.repeat(r.rating)}</div>
+      ${r.comments ? `<div class="rating-comment">"${esc(r.comments)}"</div>` : ''}
+      <div class="rating-meta">${esc(r.rater_name || 'Teacher')} · ${fmtTime(r.timestamp)}</div>
+    </div>`).join('');
+        }
+
+        function fmtTime(ts) {
+            if (!ts) return 'Never';
+            const d = new Date(ts), now = new Date(), diff = now - d, h = Math.floor(diff / 3600000), days = Math.floor(diff / 86400000);
+            if (h < 1) return 'Just now'; if (h < 24) return `${h}h ago`; if (days < 7) return `${days}d ago`; return d.toLocaleDateString();
+        }
+        function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function logout() {
+            try { fetch(`${API_URL}/auth/logout?session_id=${SESSION}`, { method: 'POST' }); } catch { }
+            localStorage.removeItem('session_id'); localStorage.removeItem('user'); window.location.href = 'login.html';
+        }
+
+        setInterval(loadDashboard, 60000);
+    </script>
+</body>
+
+</html>

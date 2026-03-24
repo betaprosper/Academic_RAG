@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Academic Facilitator</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --earth: #1a1008;
+            --ochre: #c8780a;
+            --terr: #b84a1e;
+            --gold: #e8a820;
+            --cream: #f8f2e4;
+            --sand: #ede4d0;
+            --muted: #7a6a50;
+            --sage: #4a6a3a;
+            --teal: #1a6060;
+            --kente1: #c8780a;
+            --kente2: #b84a1e;
+            --kente3: #1a6060;
+            --kente4: #2a4a80;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--sand);
+            min-height: 100vh;
+            color: var(--earth);
+        }
+
+        .nav {
+            height: 60px;
+            background: var(--earth);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(200, 120, 10, .18);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, .3);
+        }
+
+        .nav-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--cream);
+            text-decoration: none;
+        }
+
+        .nav-logo em {
+            color: var(--gold);
+            font-style: italic;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-user {
+            font-size: 13px;
+            color: rgba(248, 242, 228, .7);
+            font-family: 'Lora', serif;
+            font-style: italic;
+        }
+
+        #studentName {
+            color: var(--gold);
+            font-style: normal;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+        }
+
+        .btn-nav {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            background: transparent;
+            border: 1px solid rgba(232, 168, 32, .4);
+            color: var(--cream);
+            padding: 7px 18px;
+            border-radius: 2px;
+            cursor: pointer;
+            letter-spacing: .3px;
+            transition: all .2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-nav:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .btn-nav-filled {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--ochre);
+            color: var(--cream);
+            border: none;
+            padding: 7px 18px;
+            border-radius: 2px;
+            cursor: pointer;
+            letter-spacing: .3px;
+            transition: background .2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-nav-filled:hover {
+            background: var(--gold);
+        }
+
+        .kente-stripe {
+            height: 5px;
+            background: repeating-linear-gradient(90deg, var(--kente1) 0px, var(--kente1) 18px, var(--kente4) 18px, var(--kente4) 36px, var(--kente3) 36px, var(--kente3) 54px, var(--gold) 54px, var(--gold) 72px, var(--kente2) 72px, var(--kente2) 90px, var(--earth) 90px, var(--earth) 108px, var(--gold) 108px, var(--gold) 126px);
+        }
+
+        .page-header {
+            background: var(--earth);
+            padding: 28px 40px 24px;
+            border-bottom: 1px solid rgba(200, 120, 10, .15);
+        }
+
+        .page-header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--cream);
+            margin-bottom: 4px;
+        }
+
+        .page-title em {
+            color: var(--gold);
+            font-style: italic;
+        }
+
+        .page-subtitle {
+            font-family: 'Lora', serif;
+            font-style: italic;
+            color: rgba(248, 242, 228, .55);
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 40px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 2px;
+            border: 1px solid rgba(200, 120, 10, .1);
+            box-shadow: 0 2px 12px rgba(26, 16, 8, .06);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--ochre);
+        }
+
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            font-weight: 900;
+            color: var(--ochre);
+            margin-bottom: 4px;
+            line-height: 1;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .rating-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        .section {
+            background: white;
+            padding: 28px;
+            border-radius: 2px;
+            border: 1px solid rgba(200, 120, 10, .1);
+            box-shadow: 0 2px 12px rgba(26, 16, 8, .06);
+            margin-bottom: 20px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--sand);
+        }
+
+        .section-eyebrow {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--ochre);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--earth);
+        }
+
+        /* Confidence chart */
+        .confidence-chart {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .confidence-bar {
+            flex: 1;
+            text-align: center;
+        }
+
+        .confidence-bar-fill {
+            height: 100px;
+            background: var(--sand);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .confidence-bar-value {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            transition: height .5s;
+        }
+
+        .confidence-high {
+            background: var(--sage);
+        }
+
+        .confidence-medium {
+            background: var(--gold);
+        }
+
+        .confidence-low {
+            background: var(--terr);
+        }
+
+        .confidence-label {
+            margin-top: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--earth);
+        }
+
+        .confidence-percentage {
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* Topic items */
+        .topic-item {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--sand);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .topic-item:last-child {
+            border-bottom: none;
+        }
+
+        .topic-text {
+            flex: 1;
+            color: var(--earth);
+            font-size: 14px;
+            padding-right: 12px;
+        }
+
+        .count-badge {
+            background: var(--ochre);
+            color: var(--cream);
+            padding: 3px 10px;
+            border-radius: 2px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Query items */
+        .query-item {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--sand);
+        }
+
+        .query-item:last-child {
+            border-bottom: none;
+        }
+
+        .query-question {
+            font-weight: 600;
+            color: var(--earth);
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .query-meta {
+            font-size: 12px;
+            color: var(--muted);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .confidence-badge {
+            padding: 3px 10px;
+            border-radius: 2px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+        }
+
+        .confidence-badge.high {
+            background: rgba(74, 106, 58, .12);
+            color: var(--sage);
+        }
+
+        .confidence-badge.medium {
+            background: rgba(232, 168, 32, .15);
+            color: #7a5500;
+        }
+
+        .confidence-badge.low {
+            background: rgba(184, 74, 30, .12);
+            color: var(--terr);
+        }
+
+        /* Rating items */
+        .rating-item {
+            padding: 15px;
+            border: 1px solid var(--sand);
+            border-radius: 2px;
+            margin-bottom: 10px;
+            transition: border-color .2s;
+        }
+
+        .rating-item:hover {
+            border-color: rgba(200, 120, 10, .3);
+        }
+
+        .rating-stars {
+            color: var(--gold);
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+
+        .rating-comment {
+            color: var(--muted);
+            font-style: italic;
+            font-family: 'Lora', serif;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .rating-meta {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--muted);
+            font-style: italic;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--muted);
+            font-style: italic;
+        }
+
+        @media(max-width:768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .nav {
+                padding: 0 20px;
+            }
+
+            .page-header {
+                padding: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <nav class="nav">
+        <a class="nav-logo" href="#">Academic <em>Facilitator</em></a>
+        <div class="nav-right">
+            <span class="nav-user">Student: <span id="studentName">Loading…</span></span>
+            <a class="btn-nav-filled" href="student_interface.html">Ask Questions</a>
+            <button class="btn-nav" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+    <div class="kente-stripe"></div>
+    <div class="page-header">
+        <div class="page-header-inner">
+            <p class="page-subtitle">Your Learning Journey</p>
+            <h1 class="page-title">Student <em>Dashboard</em></h1>
+        </div>
+    </div>
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalQueries">-</div>
+                <div class="stat-label">Total Questions Asked</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="avgRating">-</div>
+                <div class="stat-label">Average Rating</div>
+                <div class="rating-display" id="ratingStars"></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="ratingCount">-</div>
+                <div class="stat-label">Teacher Ratings</div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <div><span class="section-eyebrow">Analytics</span>
+                    <h2>Your Query Confidence</h2>
+                </div>
+            </div>
+            <p style="color:var(--muted);font-size:13px;margin-bottom:16px;">How well the system understood and answered
+                your questions</p>
+            <div class="confidence-chart">
+                <div class="confidence-bar">
+                    <div class="confidence-bar-fill">
+                        <div class="confidence-bar-value confidence-high" id="highBar" style="height:0%"></div>
+                    </div>
+                    <div class="confidence-label">High</div>
+                    <div class="confidence-percentage" id="highPercent">0%</div>
+                </div>
+                <div class="confidence-bar">
+                    <div class="confidence-bar-fill">
+                        <div class="confidence-bar-value confidence-medium" id="mediumBar" style="height:0%"></div>
+                    </div>
+                    <div class="confidence-label">Medium</div>
+                    <div class="confidence-percentage" id="mediumPercent">0%</div>
+                </div>
+                <div class="confidence-bar">
+                    <div class="confidence-bar-fill">
+                        <div class="confidence-bar-value confidence-low" id="lowBar" style="height:0%"></div>
+                    </div>
+                    <div class="confidence-label">Low</div>
+                    <div class="confidence-percentage" id="lowPercent">0%</div>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <div><span class="section-eyebrow">Topics</span>
+                    <h2>Your Most Asked Topics</h2>
+                </div>
+            </div>
+            <div id="frequentTopics">
+                <div class="loading">Loading…</div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <div><span class="section-eyebrow">History</span>
+                    <h2>Recent Questions</h2>
+                </div>
+            </div>
+            <div id="recentQueries">
+                <div class="loading">Loading…</div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <div><span class="section-eyebrow">Feedback</span>
+                    <h2>Teacher Feedback</h2>
+                </div>
+            </div>
+            <div id="recentRatings">
+                <div class="loading">Loading…</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = window.location.protocol + '//' + window.location.hostname + ':8000';
+        let currentUser = null;
+        const SESSION = localStorage.getItem('session_id');
+
+        // FIX: send session as Authorization: Bearer header, not ?session_id= query param
+        function authHeaders() {
+            const h = { 'Content-Type': 'application/json' };
+            if (SESSION) h['Authorization'] = `Bearer ${SESSION}`;
+            return h;
+        }
+
+        // ── AUTH: verify live; fall back to cached user if server unreachable ──────────
+        window.addEventListener('load', async () => {
+            const cached = JSON.parse(localStorage.getItem('user') || 'null');
+            if (!SESSION) { window.location.href = 'login.html'; return; }
+            try {
+                // FIX: use Authorization header instead of ?session_id= query param
+                const r = await fetch(`${API_URL}/auth/me`, { headers: authHeaders() });
+                if (!r.ok) {
+                    // Server error (5xx) — fall back to cached user so the dashboard
+                    // still renders when the backend is slow to start.
+                    if (SESSION && cached && cached.role === 'student') {
+                        currentUser = cached;
+                    } else {
+                        window.location.href = 'login.html'; return;
+                    }
+                } else {
+                    const d = await r.json();
+                    if (!d.success) {
+                        // FIX: only redirect on explicit server rejection
+                        localStorage.removeItem('session_id');
+                        window.location.href = 'login.html'; return;
+                    }
+                    if (d.user.role !== 'student') {
+                        window.location.href = d.user.role === 'lecturer' ? 'teacher_dashboard.html' : 'login.html';
+                        return;
+                    }
+                    currentUser = d.user;
+                    localStorage.setItem('user', JSON.stringify(d.user));
+                }
+            } catch (e) {
+                // Network error — fall back to cached user so dashboard still renders
+                if (SESSION && cached && cached.role === 'student') {
+                    currentUser = cached;
+                } else {
+                    window.location.href = 'login.html'; return;
+                }
+            }
+            document.getElementById('studentName').textContent = currentUser.full_name;
+            loadDashboard();
+        });
+
+        // ── LOAD DATA ──────────────────────────────────────────────────────────────────
+        async function loadDashboard() {
+            try {
+                // FIX: use Authorization header instead of ?session_id= query param
+                const r = await fetch(`${API_URL}/api/student/stats`, { headers: authHeaders() });
+                // FIX: only redirect on explicit auth rejection (401/403), not on 5xx
+                if (r.status === 401 || r.status === 403) { window.location.href = 'login.html'; return; }
+                if (!r.ok) throw new Error(`Server error ${r.status}`);
+                const data = await r.json();
+                if (data.error) throw new Error(data.error);
+                updateStats(data);
+                updateConfidenceChart(data.confidence_stats);
+                renderFrequentTopics(data.frequent_topics);
+                renderRecentQueries(data.recent_queries);
+                renderRecentRatings(data.recent_ratings);
+            } catch (error) {
+                // Silently show empty state — do not redirect on network/server errors
+                updateStats({ total_queries: 0, avg_rating: null, rating_count: 0 });
+                updateConfidenceChart({ high: 0, medium: 0, low: 0 });
+                renderFrequentTopics([]);
+                renderRecentQueries([]);
+                renderRecentRatings([]);
+            }
+        }
+
+        function updateStats(data) {
+            document.getElementById('totalQueries').textContent = data.total_queries || 0;
+            document.getElementById('avgRating').textContent = data.avg_rating ? data.avg_rating.toFixed(1) : '-';
+            document.getElementById('ratingCount').textContent = data.rating_count || 0;
+            const starsContainer = document.getElementById('ratingStars');
+            if (data.avg_rating) {
+                const rating = Math.round(data.avg_rating);
+                starsContainer.innerHTML = '⭐'.repeat(rating);
+            }
+        }
+
+        function updateConfidenceChart(stats) {
+            if (!stats) return;
+            const total = (stats.high || 0) + (stats.medium || 0) + (stats.low || 0);
+            if (total === 0) return;
+            const highPct = Math.round((stats.high || 0) / total * 100);
+            const mediumPct = Math.round((stats.medium || 0) / total * 100);
+            const lowPct = Math.round((stats.low || 0) / total * 100);
+            setTimeout(() => {
+                document.getElementById('highBar').style.height = highPct + '%';
+                document.getElementById('mediumBar').style.height = mediumPct + '%';
+                document.getElementById('lowBar').style.height = lowPct + '%';
+            }, 100);
+            document.getElementById('highPercent').textContent = highPct + '%';
+            document.getElementById('mediumPercent').textContent = mediumPct + '%';
+            document.getElementById('lowPercent').textContent = lowPct + '%';
+        }
+
+        function renderFrequentTopics(topics) {
+            const c = document.getElementById('frequentTopics');
+            if (!topics || !topics.length) { c.innerHTML = '<div class="empty-state">No questions yet. Start asking!</div>'; return; }
+            c.innerHTML = topics.map(t => `<div class="topic-item"><div class="topic-text">${t.question}</div><div class="count-badge">${t.count}x</div></div>`).join('');
+        }
+
+        function renderRecentQueries(queries) {
+            const c = document.getElementById('recentQueries');
+            if (!queries || !queries.length) { c.innerHTML = '<div class="empty-state">No recent questions</div>'; return; }
+            c.innerHTML = queries.map(q => `
+                <div class="query-item">
+                    <div class="query-question">${q.question}</div>
+                    <div class="query-meta">
+                        <span>${formatTime(q.timestamp)}</span>
+                        <span class="confidence-badge ${q.confidence}">${q.confidence} confidence</span>
+                        <span>${q.sources_count || 0} sources</span>
+                    </div>
+                </div>`).join('');
+        }
+
+        function renderRecentRatings(ratings) {
+            const c = document.getElementById('recentRatings');
+            if (!ratings || !ratings.length) { c.innerHTML = '<div class="empty-state">No teacher ratings yet</div>'; return; }
+            c.innerHTML = ratings.map(r => `
+                <div class="rating-item">
+                    <div class="rating-stars">${'⭐'.repeat(r.rating)}</div>
+                    ${r.comments ? `<div class="rating-comment">"${r.comments}"</div>` : ''}
+                    <div class="rating-meta">${r.rater_name || 'Teacher'} · ${formatTime(r.timestamp)}</div>
+                </div>`).join('');
+        }
+
+        // ── HELPERS ────────────────────────────────────────────────────────────────────
+        function formatTime(timestamp) {
+            if (!timestamp) return 'Never';
+            const date = new Date(timestamp), now = new Date(), diff = now - date;
+            const hours = Math.floor(diff / 3600000), days = Math.floor(diff / 86400000);
+            if (hours < 1) return 'Just now'; if (hours < 24) return `${hours}h ago`;
+            if (days < 7) return `${days}d ago`; return date.toLocaleDateString();
+        }
+        function logout() {
+            try { fetch(`${API_URL}/auth/logout`, { method: 'POST', headers: authHeaders(), body: JSON.stringify({ session_id: SESSION }) }); } catch (e) { }
+            localStorage.removeItem('session_id'); localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        // FIX: removed setInterval(loadDashboard, 60000) — the 60-second auto-refresh
+        // was causing the dashboard to re-run the session check loop periodically.
+        // When the backend was slow (or the fetch timed out mid-session), the auth
+        // redirect logic would fire and reload the page unexpectedly.
+        // Data here is not time-critical; a manual refresh button is enough.
+    </script>
+</body>
+
+</html>

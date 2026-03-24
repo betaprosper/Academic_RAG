@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecturer Portal - Academic Facilitator</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --earth: #1a1008;
+            --ochre: #c8780a;
+            --terr: #b84a1e;
+            --gold: #e8a820;
+            --cream: #f8f2e4;
+            --sand: #ede4d0;
+            --muted: #7a6a50;
+            --sage: #4a6a3a;
+            --kente1: #c8780a;
+            --kente2: #b84a1e;
+            --kente3: #1a6060;
+            --kente4: #2a4a80;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--sand);
+            min-height: 100vh;
+            color: var(--earth);
+        }
+
+        /* Nav */
+        .nav {
+            height: 60px;
+            background: var(--earth);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(200, 120, 10, .18);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, .3);
+        }
+
+        .nav-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--cream);
+            text-decoration: none;
+        }
+
+        .nav-logo em {
+            color: var(--gold);
+            font-style: italic;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-user {
+            font-size: 13px;
+            color: rgba(248, 242, 228, .7);
+            font-family: 'Lora', serif;
+            font-style: italic;
+        }
+
+        #userName {
+            color: var(--gold);
+            font-style: normal;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+        }
+
+        .btn-nav {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            background: transparent;
+            border: 1px solid rgba(232, 168, 32, .4);
+            color: var(--cream);
+            padding: 7px 18px;
+            border-radius: 2px;
+            cursor: pointer;
+            letter-spacing: .3px;
+            transition: all .2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-nav:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .kente-stripe {
+            height: 5px;
+            background: repeating-linear-gradient(90deg, var(--kente1) 0px, var(--kente1) 18px, var(--kente4) 18px, var(--kente4) 36px, var(--kente3) 36px, var(--kente3) 54px, var(--gold) 54px, var(--gold) 72px, var(--kente2) 72px, var(--kente2) 90px, var(--earth) 90px, var(--earth) 108px, var(--gold) 108px, var(--gold) 126px);
+        }
+
+        .page-header {
+            background: var(--earth);
+            padding: 28px 40px 24px;
+            border-bottom: 1px solid rgba(200, 120, 10, .15);
+        }
+
+        .page-header-inner {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--cream);
+            margin-bottom: 4px;
+        }
+
+        .page-title em {
+            color: var(--gold);
+            font-style: italic;
+        }
+
+        .page-subtitle {
+            font-family: 'Lora', serif;
+            font-style: italic;
+            color: rgba(248, 242, 228, .55);
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 32px 40px;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 2px;
+            border: 1px solid rgba(200, 120, 10, .1);
+            box-shadow: 0 2px 12px rgba(26, 16, 8, .06);
+            overflow: hidden;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 2px solid var(--sand);
+            background: var(--cream);
+        }
+
+        .tab {
+            padding: 14px 24px;
+            background: none;
+            border: none;
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--muted);
+            transition: all .2s;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            letter-spacing: .2px;
+        }
+
+        .tab:hover {
+            color: var(--ochre);
+        }
+
+        .tab.active {
+            color: var(--ochre);
+            border-bottom-color: var(--ochre);
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        /* Form elements */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+            color: var(--earth);
+            font-size: 13px;
+            letter-spacing: .3px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #d8d0c0;
+            border-radius: 2px;
+            font-size: 15px;
+            font-family: 'DM Sans', sans-serif;
+            background: white;
+            color: var(--earth);
+            transition: border-color .2s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--ochre);
+        }
+
+        input::placeholder {
+            color: #b0a090;
+        }
+
+        /* File upload */
+        .file-upload {
+            border: 2px dashed #d8d0c0;
+            border-radius: 2px;
+            padding: 36px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .2s;
+            background: var(--cream);
+        }
+
+        .file-upload:hover,
+        .file-upload.dragging {
+            border-color: var(--ochre);
+            background: rgba(200, 120, 10, .04);
+        }
+
+        .file-upload-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .file-upload input[type="file"] {
+            display: none;
+        }
+
+        .selected-file {
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: var(--sand);
+            border-radius: 2px;
+            display: none;
+            font-size: 13px;
+            color: var(--earth);
+        }
+
+        .selected-file.active {
+            display: block;
+        }
+
+        /* Submit btn */
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--ochre);
+            color: var(--cream);
+            border: none;
+            border-radius: 2px;
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            letter-spacing: .4px;
+            cursor: pointer;
+            transition: background .2s, transform .15s;
+        }
+
+        .submit-btn:hover {
+            background: var(--gold);
+            transform: translateY(-1px);
+        }
+
+        .submit-btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Status messages */
+        .status-message {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 2px;
+            display: none;
+            font-size: 13px;
+        }
+
+        .status-message.active {
+            display: block;
+        }
+
+        .status-message.success {
+            background: rgba(74, 106, 58, .12);
+            color: #2d4a1e;
+            border: 1px solid rgba(74, 106, 58, .25);
+        }
+
+        .status-message.error {
+            background: rgba(184, 74, 30, .10);
+            color: var(--terr);
+            border: 1px solid rgba(184, 74, 30, .25);
+        }
+
+        .status-message.info {
+            background: rgba(26, 96, 96, .10);
+            color: #0c4040;
+            border: 1px solid rgba(26, 96, 96, .2);
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--sand);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .progress-bar.active {
+            display: block;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--ochre);
+            width: 0%;
+            transition: width .3s;
+        }
+
+        /* Stats grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .stat-card {
+            background: var(--sand);
+            padding: 20px;
+            border-radius: 2px;
+            text-align: center;
+            border: 1px solid rgba(200, 120, 10, .1);
+        }
+
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            font-weight: 900;
+            color: var(--ochre);
+            margin-bottom: 4px;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        /* Info box */
+        .info-box {
+            background: rgba(232, 168, 32, .10);
+            border: 1px solid rgba(232, 168, 32, .3);
+            color: #5a3d00;
+            padding: 12px 14px;
+            border-radius: 2px;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
+        @media(max-width:600px) {
+            .container {
+                padding: 20px;
+            }
+
+            .nav {
+                padding: 0 20px;
+            }
+
+            .page-header {
+                padding: 20px;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="nav">
+        <a class="nav-logo" href="#">Academic <em>Facilitator</em></a>
+        <div class="nav-right">
+            <span class="nav-user"><span id="userName"></span></span>
+            <button class="btn-nav" onclick="window.location.href='teacher_dashboard.html'">Dashboard</button>
+            <button class="btn-nav" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+    <div class="kente-stripe"></div>
+    <div class="page-header">
+        <div class="page-header-inner">
+            <p class="page-subtitle">Upload course materials and audio lectures</p>
+            <h1 class="page-title">Lecturer <em>Portal</em></h1>
+        </div>
+    </div>
+    <div class="container">
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('document', event)">Upload Documents</button>
+                <button class="tab" onclick="switchTab('audio', event)">Upload Audio</button>
+                <button class="tab" onclick="switchTab('stats', event)">Statistics</button>
+            </div>
+            <div class="content">
+                <!-- Document Upload Tab -->
+                <div id="documentTab" class="tab-content active">
+                    <div class="info-box"><strong>Supported formats:</strong> PDF, DOCX, PPTX (up to 50MB)</div>
+                    <form id="documentForm" onsubmit="uploadDocument(event)">
+                        <div class="form-group"><label for="docCourseId">Course ID *</label><input type="text"
+                                id="docCourseId" required placeholder="e.g., CS101"></div>
+                        <div class="form-group"><label for="docCourseCode">Course Code</label><input type="text"
+                                id="docCourseCode" placeholder="e.g., CS101"></div>
+                        <div class="form-group"><label for="docWeek">Week Number</label><input type="number"
+                                id="docWeek" min="0" max="20" placeholder="e.g., 3"></div>
+                        <div class="form-group"><label for="docTopic">Topic</label><input type="text" id="docTopic"
+                                placeholder="e.g., Recursion"></div>
+                        <div class="form-group">
+                            <label>Select Document *</label>
+                            <div class="file-upload" id="docFileUpload"
+                                onclick="document.getElementById('docFile').click()">
+                                <div class="file-upload-icon">📁</div>
+                                <p><strong>Click to browse</strong> or drag and drop</p>
+                                <p style="font-size:13px;color:var(--muted);margin-top:8px;">PDF, DOCX, or PPTX</p>
+                            </div>
+                            <input type="file" id="docFile" accept=".pdf,.docx,.pptx" required
+                                onchange="showSelectedFile('doc')">
+                            <div class="selected-file" id="docSelectedFile"></div>
+                        </div>
+                        <div class="progress-bar" id="docProgress">
+                            <div class="progress-fill" id="docProgressFill"></div>
+                        </div>
+                        <button type="submit" class="submit-btn" id="docSubmitBtn">Upload Document</button>
+                        <div class="status-message" id="docStatus"></div>
+                    </form>
+                </div>
+
+                <!-- Audio Upload Tab -->
+                <div id="audioTab" class="tab-content">
+                    <div class="info-box"><strong>Supported formats:</strong> MP3, WAV, M4A (up to
+                        100MB)<br><strong>Processing time:</strong> ~1–2 minutes per 10 minutes of audio</div>
+                    <form id="audioForm" onsubmit="uploadAudio(event)">
+                        <div class="form-group"><label for="audioCourseId">Course ID *</label><input type="text"
+                                id="audioCourseId" required placeholder="e.g., CS101"></div>
+                        <div class="form-group"><label for="audioCourseCode">Course Code</label><input type="text"
+                                id="audioCourseCode" placeholder="e.g., CS101"></div>
+                        <div class="form-group"><label for="audioWeek">Week Number</label><input type="number"
+                                id="audioWeek" min="0" max="20" placeholder="e.g., 3"></div>
+                        <div class="form-group"><label for="audioTopic">Lecture Topic</label><input type="text"
+                                id="audioTopic" placeholder="e.g., Recursion"></div>
+                        <div class="form-group">
+                            <label for="audioLanguage">Language</label>
+                            <select id="audioLanguage">
+                                <option value="">Auto-detect</option>
+                                <option value="en">English</option>
+                                <option value="fr">French</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Select Audio File *</label>
+                            <div class="file-upload" id="audioFileUpload"
+                                onclick="document.getElementById('audioFile').click()">
+                                <div class="file-upload-icon">🎤</div>
+                                <p><strong>Click to browse</strong> or drag and drop</p>
+                                <p style="font-size:13px;color:var(--muted);margin-top:8px;">MP3, WAV, or M4A</p>
+                            </div>
+                            <input type="file" id="audioFile" accept=".mp3,.wav,.m4a" required
+                                onchange="showSelectedFile('audio')">
+                            <div class="selected-file" id="audioSelectedFile"></div>
+                        </div>
+                        <div class="progress-bar" id="audioProgress">
+                            <div class="progress-fill" id="audioProgressFill"></div>
+                        </div>
+                        <button type="submit" class="submit-btn" id="audioSubmitBtn">🎙️ Upload &amp;
+                            Transcribe</button>
+                        <div class="status-message" id="audioStatus"></div>
+                    </form>
+                </div>
+
+                <!-- Statistics Tab -->
+                <div id="statsTab" class="tab-content">
+                    <h3
+                        style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:20px;color:var(--earth);">
+                        Knowledge Base Statistics</h3>
+                    <div class="stats-grid" id="statsGrid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="statTotalDocs">-</div>
+                            <div class="stat-label">Total Documents</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="statCollection">-</div>
+                            <div class="stat-label">Collection Name</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="statEmbedding">-</div>
+                            <div class="stat-label">Embedding Dimension</div>
+                        </div>
+                    </div>
+                    <button onclick="refreshStats()" class="submit-btn" style="margin-top:28px;">Refresh
+                        Statistics</button>
+                    <div class="status-message" id="statsStatus"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = window.location.protocol + '//' + window.location.hostname + ':8000';
+        const SESSION = localStorage.getItem('session_id');
+
+        function authHeaders() {
+            const h = {};
+            if (SESSION) h['Authorization'] = `Bearer ${SESSION}`;
+            return h;
+        }
+
+        // Auth check — read user from cache (this page doesn't need live auth verification)
+        const user = JSON.parse(localStorage.getItem('user') || 'null');
+        if (!SESSION && !user) { window.location.href = 'login.html'; }
+        if (user) { document.getElementById('userName').textContent = user.full_name; }
+
+        function logout() {
+            try { fetch(`${API_URL}/auth/logout`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify({ session_id: SESSION }) }); } catch (e) { }
+            localStorage.removeItem('session_id');
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        function switchTab(tab, event) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            if (event && event.target) event.target.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(`${tab}Tab`).classList.add('active');
+            if (tab === 'stats') { refreshStats(); }
+        }
+
+        function showSelectedFile(type) {
+            const fileInput = document.getElementById(`${type}File`);
+            const selectedDiv = document.getElementById(`${type}SelectedFile`);
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const sizeMB = (file.size / 1024 / 1024).toFixed(2);
+                selectedDiv.textContent = `📎 ${file.name} (${sizeMB} MB)`;
+                selectedDiv.classList.add('active');
+            }
+        }
+
+        async function uploadDocument(event) {
+            event.preventDefault();
+            const formData = new FormData();
+            formData.append('file', document.getElementById('docFile').files[0]);
+            formData.append('course_id', document.getElementById('docCourseId').value);
+            const courseCode = document.getElementById('docCourseCode').value;
+            const week = document.getElementById('docWeek').value;
+            const topic = document.getElementById('docTopic').value;
+            if (courseCode) formData.append('course_code', courseCode);
+            if (week) formData.append('week', week);
+            if (topic) formData.append('topic', topic);
+            // NOTE: session_id passed as form field (not URL query param) — safe for multipart uploads
+            if (SESSION) formData.append('session_id', SESSION);
+            await uploadFile('/upload/document', formData, 'doc');
+        }
+
+        async function uploadAudio(event) {
+            event.preventDefault();
+            const formData = new FormData();
+            formData.append('file', document.getElementById('audioFile').files[0]);
+            formData.append('course_id', document.getElementById('audioCourseId').value);
+            const courseCode = document.getElementById('audioCourseCode').value;
+            const week = document.getElementById('audioWeek').value;
+            const topic = document.getElementById('audioTopic').value;
+            const language = document.getElementById('audioLanguage').value;
+            if (courseCode) formData.append('course_code', courseCode);
+            if (week) formData.append('week', week);
+            if (topic) formData.append('topic', topic);
+            if (language) formData.append('language', language);
+            // NOTE: session_id passed as form field (not URL query param) — safe for multipart uploads
+            if (SESSION) formData.append('session_id', SESSION);
+            await uploadFile('/upload/audio', formData, 'audio');
+        }
+
+
+        // FIX: retry on ERR_NETWORK_CHANGED
+        async function fetchWithRetry(url, options, maxRetries = 2) {
+            let lastError;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try { return await fetch(url, options); }
+                catch (err) {
+                    lastError = err;
+                    if (attempt < maxRetries) await new Promise(r => setTimeout(r, 500 * (attempt + 1)));
+                }
+            }
+            throw lastError;
+        }
+
+        async function uploadFile(endpoint, formData, type) {
+            const statusDiv = document.getElementById(`${type}Status`);
+            const progressBar = document.getElementById(`${type}Progress`);
+            const progressFill = document.getElementById(`${type}ProgressFill`);
+            const submitBtn = document.getElementById(`${type}SubmitBtn`);
+
+            progressBar.classList.add('active');
+            progressFill.style.width = '30%';
+            submitBtn.disabled = true;
+            statusDiv.classList.remove('active');
+
+            try {
+                const response = await fetchWithRetry(`${API_URL}${endpoint}`, { method: 'POST', body: formData });
+                progressFill.style.width = '90%';
+                if (!response.ok) { throw new Error(`HTTP error! status: ${response.status}`); }
+                const data = await response.json();
+                progressFill.style.width = '100%';
+                statusDiv.className = 'status-message active success';
+                if (type === 'doc') {
+                    statusDiv.textContent = `Success! Processed ${data.chunks_created} chunks from ${data.file}`;
+                } else {
+                    statusDiv.textContent = `Success! Transcribed ${data.file} — ${data.segments_created} segments (${data.duration})`;
+                }
+                document.getElementById(`${type}Form`).reset();
+                document.getElementById(`${type}SelectedFile`).classList.remove('active');
+                setTimeout(() => { progressBar.classList.remove('active'); progressFill.style.width = '0%'; }, 2000);
+            } catch (error) {
+                statusDiv.className = 'status-message active error';
+                statusDiv.textContent = `Error: ${error.message}. Make sure backend is running at ${API_URL}`;
+                progressBar.classList.remove('active');
+                progressFill.style.width = '0%';
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function refreshStats() {
+            const statusDiv = document.getElementById('statsStatus');
+            statusDiv.className = 'status-message active info';
+            statusDiv.textContent = '⏳ Loading statistics…';
+            try {
+                const r = await fetchWithRetry(`${API_URL}/stats`);
+                if (!r.ok) { throw new Error(`HTTP error! status: ${r.status}`); }
+                const data = await r.json();
+                document.getElementById('statTotalDocs').textContent = data.total_documents || '0';
+                document.getElementById('statCollection').textContent = data.collection_name || '-';
+                document.getElementById('statEmbedding').textContent = data.embedding_dimension || '-';
+                statusDiv.className = 'status-message active success';
+                statusDiv.textContent = 'Statistics updated';
+                setTimeout(() => statusDiv.classList.remove('active'), 3000);
+            } catch (error) {
+                statusDiv.className = 'status-message active error';
+                statusDiv.textContent = `Error loading statistics: ${error.message}`;
+            }
+        }
+
+        // Drag and drop
+        ['docFileUpload', 'audioFileUpload'].forEach(id => {
+            const el = document.getElementById(id);
+            el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('dragging'); });
+            el.addEventListener('dragleave', () => { el.classList.remove('dragging'); });
+            el.addEventListener('drop', (e) => {
+                e.preventDefault();
+                el.classList.remove('dragging');
+                const type = id.includes('doc') ? 'doc' : 'audio';
+                const fileInput = document.getElementById(`${type}File`);
+                fileInput.files = e.dataTransfer.files;
+                showSelectedFile(type);
+            });
+        });
+    </script>
+</body>
+
+</html>

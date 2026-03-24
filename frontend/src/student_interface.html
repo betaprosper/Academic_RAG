@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Facilitator - Student Interface</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --earth: #1a1008;
+            --ochre: #c8780a;
+            --terr:  #b84a1e;
+            --gold:  #e8a820;
+            --cream: #f8f2e4;
+            --sand:  #ede4d0;
+            --muted: #7a6a50;
+            --sage:  #4a6a3a;
+            --teal:  #1a6060;
+            --kente1: #c8780a;
+            --kente2: #b84a1e;
+            --kente3: #1a6060;
+            --kente4: #2a4a80;
+            --nav-h: 60px;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--earth);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ── Nav ────────────────────────────────────────────── */
+        .nav {
+            height: var(--nav-h);
+            background: var(--earth);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            flex-shrink: 0;
+            border-bottom: 1px solid rgba(200,120,10,.18);
+            box-shadow: 0 2px 12px rgba(0,0,0,.3);
+        }
+
+        .nav-logo { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--cream); text-decoration: none; }
+        .nav-logo em { color: var(--gold); font-style: italic; }
+        .nav-right { display: flex; align-items: center; gap: 12px; }
+        .nav-user  { font-size: 13px; color: rgba(248,242,228,.7); font-family: 'Lora', serif; font-style: italic; }
+        #userName  { color: var(--gold); font-style: normal; font-family: 'DM Sans', sans-serif; font-weight: 600; }
+
+        .btn-nav {
+            font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600;
+            background: transparent; border: 1px solid rgba(232,168,32,.4); color: var(--cream);
+            padding: 7px 18px; border-radius: 2px; cursor: pointer; letter-spacing: .3px;
+            transition: all .2s; text-decoration: none; display: inline-block;
+        }
+        .btn-nav:hover { border-color: var(--gold); color: var(--gold); }
+
+        .kente-stripe {
+            height: 5px; flex-shrink: 0;
+            background: repeating-linear-gradient(90deg,
+                var(--kente1) 0px,  var(--kente1)  18px, var(--kente4) 18px, var(--kente4)  36px,
+                var(--kente3) 36px, var(--kente3)  54px, var(--gold)   54px, var(--gold)    72px,
+                var(--kente2) 72px, var(--kente2)  90px, var(--earth)  90px, var(--earth)  108px,
+                var(--gold)  108px, var(--gold)   126px);
+        }
+
+        /* ── Mode bar ───────────────────────────────────────── */
+        .mode-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 10px 40px;
+            background: var(--sand);
+            border-bottom: 1px solid rgba(200,120,10,.12);
+            flex-shrink: 0;
+        }
+
+        .mode-toggle {
+            display: flex;
+            background: rgba(200,120,10,.1);
+            border: 1px solid rgba(200,120,10,.3);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .mode-btn {
+            padding: 7px 20px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: .4px;
+            text-transform: uppercase;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .mode-btn:first-child { border-right: 1px solid rgba(200,120,10,.2); }
+        .mode-btn.active { background: var(--ochre); color: var(--cream); }
+        .mode-btn:not(.active):hover { background: rgba(200,120,10,.15); color: var(--earth); }
+
+        /* Mode description text */
+        .mode-label {
+            font-size: 12px;
+            color: var(--muted);
+            font-family: 'Lora', serif;
+            font-style: italic;
+        }
+
+        /* Socratic step indicator */
+        .step-indicator { display: none; align-items: center; gap: 6px; }
+        .step-indicator.visible { display: flex; }
+
+        .step-dot {
+            width: 9px; height: 9px; border-radius: 50%;
+            background: rgba(200,120,10,.2);
+            border: 1.5px solid rgba(200,120,10,.35);
+            transition: all .3s;
+        }
+        .step-dot.done   { background: var(--sage); border-color: var(--sage); }
+        .step-dot.active { background: var(--ochre); border-color: var(--ochre); transform: scale(1.3); }
+
+        .step-text {
+            font-size: 11px; font-weight: 700; letter-spacing: .4px;
+            text-transform: uppercase; color: var(--ochre);
+        }
+
+        /* ── Chat wrapper ───────────────────────────────────── */
+        .chat-wrapper { flex: 1; display: flex; flex-direction: column; background: var(--sand); overflow: hidden; }
+
+        .chat-container { flex: 1; overflow-y: auto; padding: 24px 40px; scroll-behavior: smooth; }
+        .chat-container::-webkit-scrollbar { width: 6px; }
+        .chat-container::-webkit-scrollbar-track { background: transparent; }
+        .chat-container::-webkit-scrollbar-thumb { background: rgba(200,120,10,.3); border-radius: 3px; }
+
+        /* ── Messages ───────────────────────────────────────── */
+        .message { margin-bottom: 20px; display: flex; flex-direction: column; }
+        .message.user      { align-items: flex-end; }
+        .message.assistant { align-items: flex-start; }
+
+        .message-bubble {
+            max-width: 72%; padding: 12px 18px;
+            word-wrap: break-word; line-height: 1.6; font-size: 14px;
+        }
+
+        .message.user .message-bubble {
+            background: var(--ochre); color: var(--cream);
+            border-radius: 18px 18px 4px 18px; font-weight: 500;
+        }
+
+        .message.assistant .message-bubble {
+            background: white; color: var(--earth);
+            border-radius: 18px 18px 18px 4px;
+            border: 1px solid rgba(200,120,10,.15);
+            box-shadow: 0 2px 10px rgba(26,16,8,.07);
+        }
+
+        /* Socratic bubbles get a teal accent */
+        .message.assistant.socratic .message-bubble {
+            border-left: 3px solid var(--teal);
+        }
+
+        .message-time { font-size: 11px; color: var(--muted); margin-top: 5px; }
+
+        /* ── Socratic step badge ────────────────────────────── */
+        .socratic-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+            color: var(--teal); background: rgba(26,96,96,.08); border: 1px solid rgba(26,96,96,.2);
+            padding: 3px 9px; border-radius: 2px; margin-bottom: 7px;
+        }
+
+        /* ── Sources ────────────────────────────────────────── */
+        .sources {
+            margin-top: 10px; padding: 12px 14px; background: var(--cream);
+            border-radius: 2px; border: 1px solid rgba(200,120,10,.15);
+            font-size: 13px; max-width: 72%;
+        }
+
+        .source-item {
+            margin: 5px 0; padding: 6px 10px; background: white;
+            border-radius: 2px; border-left: 2px solid var(--ochre);
+            font-size: 12px; color: var(--earth);
+        }
+
+        .confidence {
+            display: inline-block; padding: 2px 9px; border-radius: 2px;
+            font-size: 11px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: .4px; margin-left: 8px; margin-top: 6px;
+        }
+        .confidence.high   { background: rgba(74,106,58,.12); color: var(--sage); }
+        .confidence.medium { background: rgba(232,168,32,.15); color: #7a5500; }
+        .confidence.low    { background: rgba(184,74,30,.12);  color: var(--terr); }
+
+        /* ── Input bar ──────────────────────────────────────── */
+        .input-container {
+            padding: 14px 40px 18px; background: white;
+            border-top: 1px solid rgba(200,120,10,.15); flex-shrink: 0;
+        }
+
+        .input-wrapper { display: flex; gap: 10px; align-items: center; }
+
+        #questionInput {
+            flex: 1; padding: 12px 18px; border: 1.5px solid #d8d0c0; border-radius: 2px;
+            font-size: 14px; font-family: 'DM Sans', sans-serif; background: var(--cream);
+            color: var(--earth); outline: none; transition: border-color .2s;
+        }
+        #questionInput:focus       { border-color: var(--ochre); }
+        #questionInput::placeholder { color: #b0a090; }
+        #questionInput:disabled    { opacity: .6; }
+
+        #sendBtn {
+            padding: 12px 28px; background: var(--ochre); color: var(--cream); border: none;
+            border-radius: 2px; font-size: 14px; font-family: 'DM Sans', sans-serif;
+            font-weight: 600; letter-spacing: .3px; cursor: pointer;
+            transition: background .2s, transform .15s; white-space: nowrap;
+        }
+        #sendBtn:hover    { background: var(--gold); transform: translateY(-1px); }
+        #sendBtn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+        /* ── Loading ────────────────────────────────────────── */
+        .loading { display: none; text-align: center; padding: 20px; }
+        .loading.active { display: block; }
+
+        .spinner {
+            border: 3px solid var(--sand); border-top: 3px solid var(--ochre);
+            border-radius: 50%; width: 28px; height: 28px;
+            animation: spin .9s linear infinite; margin: 0 auto;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Welcome ────────────────────────────────────────── */
+        .welcome-message { text-align: center; padding: 48px 20px; color: var(--muted); }
+        .welcome-message h2 {
+            font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700;
+            color: var(--earth); margin-bottom: 10px;
+        }
+        .welcome-message h2 em { color: var(--ochre); font-style: italic; }
+        .welcome-message p { font-family: 'Lora', serif; font-style: italic; font-size: 14px; color: var(--muted); }
+
+        .example-queries { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
+
+        .example-query {
+            padding: 8px 18px; background: white; border: 1.5px solid rgba(200,120,10,.35);
+            border-radius: 2px; cursor: pointer; font-size: 13px; color: var(--earth);
+            transition: all .2s; font-family: 'DM Sans', sans-serif;
+        }
+        .example-query:hover { background: var(--ochre); color: var(--cream); border-color: var(--ochre); }
+
+        /* ── Streaming cursor ───────────────────────────────── */
+        .streaming::after {
+            content: '▋'; display: inline-block;
+            animation: blink .7s step-end infinite; opacity: .75; margin-left: 1px;
+        }
+        .streaming.done::after { display: none; }
+        @keyframes blink { 0%,100% { opacity: .75; } 50% { opacity: 0; } }
+
+        /* ── Error ──────────────────────────────────────────── */
+        .error-message {
+            background: rgba(184,74,30,.10); color: var(--terr);
+            padding: 10px 14px; border-radius: 2px; margin: 10px 0;
+            border: 1px solid rgba(184,74,30,.2); font-size: 13px;
+        }
+
+        /* ── Responsive ─────────────────────────────────────── */
+        @media(max-width:600px) {
+            .nav { padding: 0 20px; }
+            .mode-bar { padding: 8px 20px; flex-wrap: wrap; gap: 8px; }
+            .chat-container { padding: 16px 20px; }
+            .input-container { padding: 12px 20px 16px; }
+            .message-bubble, .sources { max-width: 90%; }
+            .input-wrapper { flex-direction: column; }
+            #sendBtn { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── Navigation ── -->
+    <nav class="nav">
+        <a class="nav-logo" href="#">Academic <em>Facilitator</em></a>
+        <div class="nav-right">
+            <span class="nav-user"><span id="userName"></span></span>
+            <button type="button" class="btn-nav" onclick="window.location.href='student_dashboard.html'">Dashboard</button>
+            <button type="button" class="btn-nav" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+    <div class="kente-stripe"></div>
+
+    <!-- ── Mode toggle bar ── -->
+    <div class="mode-bar">
+        <div class="mode-toggle">
+            <button type="button" class="mode-btn active" id="btnDirect"   onclick="setMode('direct')">⚡ Direct</button>
+            <button type="button" class="mode-btn"        id="btnSocratic" onclick="setMode('socratic')">🎓 Socratic</button>
+        </div>
+
+        <!-- Shown in direct mode -->
+        <span class="mode-label" id="modeLabel">Instant answers from your course materials</span>
+
+        <!-- Shown in socratic mode -->
+        <div class="step-indicator" id="stepIndicator">
+            <div class="step-dot active" id="dot1"></div>
+            <div class="step-dot"        id="dot2"></div>
+            <div class="step-dot"        id="dot3"></div>
+            <span class="step-text"      id="stepText">Step 1 / 3</span>
+        </div>
+    </div>
+
+    <!-- ── Chat area ── -->
+    <div class="chat-wrapper">
+        <div class="chat-container" id="chatContainer">
+
+            <div class="welcome-message" id="welcomeMsg">
+                <h2>Welcome! How can I <em>help you</em> today?</h2>
+                <p>Ask me anything about your course materials, lectures, or assignments.</p>
+                <div class="example-queries">
+                    <div class="example-query" onclick="askExample('What is this course about?')">What is this course about?</div>
+                    <div class="example-query" onclick="askExample('Explain the objectives')">Explain the objectives</div>
+                    <div class="example-query" onclick="askExample('What do I need to know?')">What do I need to know?</div>
+                </div>
+            </div>
+
+            <div class="loading" id="loadingIndicator">
+                <div class="spinner"></div>
+                <p style="margin-top:10px;color:var(--muted);font-size:13px;font-family:'Lora',serif;font-style:italic;">Thinking…</p>
+            </div>
+        </div>
+
+        <!-- ── Input bar ── -->
+        <div class="input-container">
+            <div class="input-wrapper">
+                <input type="text" id="questionInput"
+                    placeholder="Ask a question about your course…"
+                    onkeydown="handleKeyPress(event)" />
+                <button id="sendBtn" type="button" onclick="sendQuestion()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // ═══════════════════════════════════════════════════════════
+    //  CONFIG
+    // ═══════════════════════════════════════════════════════════
+    const API_URL  = window.location.protocol + '//' + window.location.hostname + ':8000';
+    const SESSION  = localStorage.getItem('session_id');
+    let   user     = JSON.parse(localStorage.getItem('user') || 'null');
+    let   messageCount = 0;
+
+    // FIX: helper — always sends session as Authorization: Bearer header
+    // instead of leaking it as a ?session_id= query parameter in URLs,
+    // server logs, and browser history.
+    function authHeaders() {
+        const h = { 'Content-Type': 'application/json' };
+        if (SESSION) h['Authorization'] = `Bearer ${SESSION}`;
+        return h;
+    }
+
+    // ── Auth guard ──
+    if (!SESSION) { window.location.href = 'login.html'; }
+    if (user) { document.getElementById('userName').textContent = user.full_name; }
+
+    // FIX: session validation — only redirects on explicit server rejection
+    // (success: false). Network errors and timeouts are ignored so a slow
+    // backend startup does not evict the user mid-session. Previously a
+    // race between the auth check and a Socratic prompt submission could
+    // trigger window.location.href and wipe the Socratic step state.
+    (async () => {
+        try {
+            const r = await fetch(`${API_URL}/auth/me`, { headers: authHeaders() });
+            if (!r.ok) return; // server error — don't redirect, stay on page
+            const d = await r.json();
+            if (!d.success) {
+                // Only redirect when the server explicitly rejects the session
+                localStorage.removeItem('session_id');
+                localStorage.removeItem('user');
+                window.location.href = 'login.html';
+                return;
+            }
+            if (d.user.role !== 'student') {
+                window.location.href = d.user.role === 'lecturer'
+                    ? 'teacher_dashboard.html' : 'admin_dashboard.html';
+                return;
+            }
+            user = d.user;
+            localStorage.setItem('user', JSON.stringify(d.user));
+            document.getElementById('userName').textContent = d.user.full_name;
+        } catch { /* network error — keep cached user, stay on page */ }
+    })();
+
+    // ═══════════════════════════════════════════════════════════
+    //  MODE MANAGEMENT
+    // ═══════════════════════════════════════════════════════════
+    let currentMode = 'direct';  // 'direct' | 'socratic'
+
+    /**
+     * Socratic session state.
+     * FIX: state is persisted to sessionStorage so a page refresh or a brief
+     * navigation away does not reset the 3-step flow mid-conversation.
+     * The original question is locked in at step 1 and re-sent on every step.
+     */
+    function _loadSocSession() {
+        try {
+            return JSON.parse(sessionStorage.getItem('socSession') || 'null')
+                || { active: false, question: '', step: 1 };
+        } catch { return { active: false, question: '', step: 1 }; }
+    }
+    function _saveSocSession(s) {
+        try { sessionStorage.setItem('socSession', JSON.stringify(s)); } catch {}
+    }
+    let socSession = _loadSocSession();
+
+    function setMode(mode) {
+        if (mode === currentMode) return;
+        currentMode = mode;
+
+        document.getElementById('btnDirect').classList.toggle('active',   mode === 'direct');
+        document.getElementById('btnSocratic').classList.toggle('active', mode === 'socratic');
+
+        const label     = document.getElementById('modeLabel');
+        const indicator = document.getElementById('stepIndicator');
+
+        if (mode === 'direct') {
+            label.style.display = '';
+            label.textContent   = 'Instant answers from your course materials';
+            indicator.classList.remove('visible');
+            resetSocSession();
+            setPlaceholder('direct', 0);
+        } else {
+            label.style.display = 'none';
+            indicator.classList.add('visible');
+            updateStepDots(1);
+            setPlaceholder('socratic', 1);
+        }
+    }
+
+    function setPlaceholder(mode, step) {
+        const el = document.getElementById('questionInput');
+        if (mode === 'direct') {
+            el.placeholder = 'Ask a question about your course…';
+        } else {
+            const texts = [
+                'Ask your question — I\'ll guide you step by step…',
+                'Share your thoughts to continue…',
+                'Almost there — give it one more try…',
+                'Well done! Ask a new question to start again…',
+            ];
+            el.placeholder = texts[Math.min(step, texts.length - 1)];
+        }
+    }
+
+    function updateStepDots(step) {
+        ['dot1', 'dot2', 'dot3'].forEach((id, i) => {
+            const dot = document.getElementById(id);
+            dot.className = 'step-dot';
+            if (i + 1 <  step) dot.classList.add('done');
+            if (i + 1 === step) dot.classList.add('active');
+        });
+        const labels = [
+            'Step 1 / 3 — Activation',
+            'Step 2 / 3 — Reflection',
+            'Step 3 / 3 — Insight',
+        ];
+        document.getElementById('stepText').textContent = labels[step - 1] || '';
+    }
+
+    function resetSocSession() {
+    function resetSocSession() {
+        socSession = { active: false, question: '', step: 1 };
+        _saveSocSession(socSession);
+        updateStepDots(1);
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    //  INPUT HANDLING
+    // ═══════════════════════════════════════════════════════════
+    function handleKeyPress(e) {
+        if (e.key === 'Enter' && !e.repeat) {
+            e.preventDefault();
+            sendQuestion();
+        }
+    }
+
+    function askExample(q) {
+        document.getElementById('questionInput').value = q;
+        sendQuestion();
+    }
+
+    function scrollToBottom() {
+        const c = document.getElementById('chatContainer');
+        c.scrollTop = c.scrollHeight;
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    //  DISPATCHER
+    // ═══════════════════════════════════════════════════════════
+    async function sendQuestion() {
+        const input    = document.getElementById('questionInput');
+        const question = input.value.trim();
+        if (!question) return;
+        input.value = '';
+
+        // Remove welcome message on first interaction
+        const welcome = document.getElementById('welcomeMsg');
+        if (welcome) welcome.remove();
+
+        if (currentMode === 'direct') {
+            await sendDirect(question);
+        } else {
+            await sendSocratic(question);
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    //  DIRECT MODE  — streaming SSE via /query/stream
+    // ═══════════════════════════════════════════════════════════
+    async function sendDirect(question) {
+        addUserBubble(question);
+        showLoading(true);
+        disableInput(true);
+
+        const { bubbleEl, sourcesSlot, timeEl, msgDiv } = createAssistantBubble(false);
+        let fullAnswer = '';
+
+        const url = `${API_URL}/query/stream`;
+
+        try {
+            const response = await fetch(url, {
+                method:  'POST',
+                headers: authHeaders(),
+                body:    JSON.stringify({ question, n_results: 5 }),
+            });
+
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            showLoading(false);
+
+            const reader  = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '', sourcesRendered = false;
+
+            while (true) {
+                const { value, done } = await reader.read();
+                if (done) break;
+
+                buffer += decoder.decode(value, { stream: true });
+                const parts = buffer.split('\n\n');
+                buffer = parts.pop();
+
+                for (const part of parts) {
+                    const line = part.replace(/^data:\s*/, '').trim();
+                    if (!line) continue;
+                    let evt;
+                    try { evt = JSON.parse(line); } catch { continue; }
+
+                    if (evt.type === 'sources' && !sourcesRendered) {
+                        sourcesRendered = true;
+                        renderSources(sourcesSlot, evt.sources, evt.confidence);
+                    }
+
+                    if (evt.type === 'token') {
+                        fullAnswer += evt.text;
+                        bubbleEl.textContent = fullAnswer;
+                        scrollToBottom();
+                    }
+
+                    if (evt.type === 'done') {
+                        if (evt.full_answer) {
+                            fullAnswer = evt.full_answer;
+                            bubbleEl.textContent = fullAnswer;
+                        }
+                        bubbleEl.classList.remove('streaming');
+                        bubbleEl.classList.add('done');
+                        timeEl.textContent = new Date().toLocaleTimeString();
+                        scrollToBottom();
+                        await reader.cancel();
+                        return;
+                    }
+
+                    if (evt.type === 'error') {
+                        bubbleEl.textContent = '⚠️ ' + evt.message;
+                        bubbleEl.style.color = 'var(--terr)';
+                        bubbleEl.classList.remove('streaming');
+                        await reader.cancel();
+                        return;
+                    }
+                }
+            }
+
+        } catch (err) {
+            // Fallback: non-streaming /query
+            showLoading(false);
+            try {
+                const r = await fetch(`${API_URL}/query`, {
+                    method:  'POST',
+                    headers: authHeaders(),
+                    body:    JSON.stringify({ question, n_results: 5 }),
+                });
+                if (!r.ok) throw new Error();
+                const data = await r.json();
+                bubbleEl.textContent = data.answer;
+                bubbleEl.classList.remove('streaming');
+                renderSources(sourcesSlot, data.sources, data.confidence);
+                timeEl.textContent = new Date().toLocaleTimeString();
+            } catch {
+                msgDiv.remove();
+                addErrorMessage('Cannot connect to the backend at ' + API_URL);
+            }
+        } finally {
+            disableInput(false);
+            scrollToBottom();
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    //  SOCRATIC MODE  — 3-step guided learning via /query/socratic
+    //
+    //  Step 1 (Activation)  — AI asks a warm-up question
+    //  Step 2 (Reflection)  — AI deepens with a reflective question
+    //  Step 3 (Insight)     — AI gives a final hint / acknowledges answer
+    //
+    //  The original student question is locked for all 3 backend calls.
+    //  The student's typed replies between steps are shown as user bubbles
+    //  and serve as visible "thinking out loud" in the chat, but the API
+    //  always receives the original question + the current step number so
+    //  the LLM can guide the student progressively toward the answer.
+    // ═══════════════════════════════════════════════════════════
+    async function sendSocratic(inputText) {
+
+        // ── Step 1: start a fresh session ──
+        if (!socSession.active) {
+            socSession = {
+                active:   true,
+                question: inputText,   // lock original question
+                step:     1,
+            };
+            _saveSocSession(socSession);  // FIX: persist immediately
+        }
+
+        const step     = socSession.step;
+        const question = socSession.question;
+
+        addUserBubble(inputText);
+        showLoading(true);
+        disableInput(true);
+        updateStepDots(step);
+
+        try {
+            // FIX: use Authorization header, not ?session_id= query param
+            const res = await fetch(`${API_URL}/query/socratic`, {
+                method:  'POST',
+                headers: authHeaders(),
+                body: JSON.stringify({
+                    question,
+                    mode:      'socratic',
+                    step,
+                    n_results: 3,
+                }),
+            });
+
+            showLoading(false);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+            const data = await res.json();
+
+            renderSocraticBubble(data.answer || 'No response.', step, data.sources, data.confidence);
+
+            // ── Advance or complete session ──
+            if (step < 3) {
+                socSession.step = step + 1;
+                _saveSocSession(socSession);  // FIX: persist step advance
+                updateStepDots(socSession.step);
+                setPlaceholder('socratic', socSession.step);
+            } else {
+                resetSocSession();
+                setPlaceholder('socratic', 4);
+                setTimeout(() => setPlaceholder('socratic', 1), 4000);
+            }
+
+        } catch (err) {
+            showLoading(false);
+            addErrorMessage('Socratic query failed: ' + err.message);
+            resetSocSession();
+            setPlaceholder('socratic', 1);
+        } finally {
+            disableInput(false);
+            scrollToBottom();
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    //  DOM HELPERS
+    // ═══════════════════════════════════════════════════════════
+
+    /** Socratic response bubble: teal accent + step badge */
+    function renderSocraticBubble(text, step, sources, confidence) {
+        const loader = document.getElementById('loadingIndicator');
+        const container = document.getElementById('chatContainer');
+
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'message assistant socratic';
+
+        // Step badge
+        const badge = document.createElement('div');
+        badge.className = 'socratic-badge';
+        badge.textContent = (['🌱 Activation', '🔍 Reflection', '💡 Insight'][step - 1]) || `Step ${step}`;
+        msgDiv.appendChild(badge);
+
+        // Answer bubble
+        const bubble = document.createElement('div');
+        bubble.className = 'message-bubble';
+        bubble.textContent = text;
+        msgDiv.appendChild(bubble);
+
+        // Sources (if provided)
+        if (sources && sources.length) {
+            const slot = document.createElement('div');
+            renderSources(slot, sources, confidence);
+            msgDiv.appendChild(slot);
+        }
+
+        // Timestamp
+        const timeEl = document.createElement('div');
+        timeEl.className = 'message-time';
+        timeEl.textContent = new Date().toLocaleTimeString();
+        msgDiv.appendChild(timeEl);
+
+        container.insertBefore(msgDiv, loader);
+        scrollToBottom();
+        messageCount++;
+    }
+
+    /** Create an empty streaming bubble for direct mode */
+    function createAssistantBubble() {
+        const loader    = document.getElementById('loadingIndicator');
+        const container = document.getElementById('chatContainer');
+
+        const msgDiv    = document.createElement('div');
+        msgDiv.className = 'message assistant';
+
+        const bubbleEl  = document.createElement('div');
+        bubbleEl.className = 'message-bubble streaming';
+        msgDiv.appendChild(bubbleEl);
+
+        const sourcesSlot = document.createElement('div');
+        msgDiv.appendChild(sourcesSlot);
+
+        const timeEl = document.createElement('div');
+        timeEl.className = 'message-time';
+        msgDiv.appendChild(timeEl);
+
+        container.insertBefore(msgDiv, loader);
+        scrollToBottom();
+        messageCount++;
+        return { bubbleEl, sourcesSlot, timeEl, msgDiv };
+    }
+
+    /** Render a user message bubble */
+    function addUserBubble(text) {
+        const loader    = document.getElementById('loadingIndicator');
+        const container = document.getElementById('chatContainer');
+
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'message user';
+
+        const bubble = document.createElement('div');
+        bubble.className = 'message-bubble';
+        bubble.textContent = text;
+        msgDiv.appendChild(bubble);
+
+        const timeDiv = document.createElement('div');
+        timeDiv.className = 'message-time';
+        timeDiv.textContent = new Date().toLocaleTimeString();
+        msgDiv.appendChild(timeDiv);
+
+        container.insertBefore(msgDiv, loader);
+        scrollToBottom();
+        messageCount++;
+    }
+
+    /** Render source citations under a bubble */
+    function renderSources(slot, sources, confidence) {
+        if (!sources || !sources.length) return;
+        const div = document.createElement('div');
+        div.className = 'sources';
+        div.innerHTML = '<strong>Sources:</strong>';
+        sources.forEach(s => {
+            const item = document.createElement('div');
+            item.className = 'source-item';
+            let t = `${s.number}. ${s.title}`;
+            if (s.page)      t += ` (page ${s.page})`;
+            if (s.timestamp) t += ` (${s.timestamp})`;
+            if (s.topic)     t += ` — ${s.topic}`;
+            item.textContent = t;
+            div.appendChild(item);
+        });
+        if (confidence) {
+            const badge = document.createElement('span');
+            badge.className = `confidence ${confidence}`;
+            badge.textContent = `${confidence} confidence`;
+            div.appendChild(badge);
+        }
+        slot.appendChild(div);
+    }
+
+    function addErrorMessage(message) {
+        const div = document.createElement('div');
+        div.className = 'error-message';
+        div.textContent = '⚠️ ' + message;
+        document.getElementById('chatContainer').appendChild(div);
+        scrollToBottom();
+    }
+
+    function showLoading(show) {
+        document.getElementById('loadingIndicator').classList.toggle('active', show);
+    }
+
+    function disableInput(disabled) {
+        document.getElementById('questionInput').disabled = disabled;
+        document.getElementById('sendBtn').disabled = disabled;
+    }
+
+    function logout() {
+        try {
+            fetch(`${API_URL}/auth/logout`, {
+                method:  'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body:    JSON.stringify({ session_id: SESSION }),
+            });
+        } catch (e) {}
+        localStorage.removeItem('session_id');
+        localStorage.removeItem('user');
+        window.location.href = 'login.html';
+    }
+
+    // Backend health check + restore socratic indicator if mid-session
+    window.addEventListener('load', async () => {
+        try {
+            const r = await fetch(`${API_URL}/health`);
+            if (r.ok) console.log('✅ Backend connected');
+        } catch { console.warn('⚠️ Backend not reachable at', API_URL); }
+
+        // FIX: if a socratic session was in progress (restored from sessionStorage),
+        // restore the step dots so the UI matches the saved state.
+        if (socSession.active) {
+            currentMode = 'socratic';
+            document.getElementById('btnSocratic').classList.add('active');
+            document.getElementById('btnDirect').classList.remove('active');
+            document.getElementById('stepIndicator').classList.add('visible');
+            updateStepDots(socSession.step);
+            setPlaceholder('socratic', socSession.step);
+        }
+    });
+    </script>
+</body>
+</html>

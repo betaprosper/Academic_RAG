@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Dashboard — Academic Facilitator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root{--earth:#1a1008;--ochre:#c8780a;--terr:#b84a1e;--gold:#e8a820;--cream:#f8f2e4;--sand:#ede4d0;--sage:#4a6a3a;--teal:#1a6060;--navy:#2a4a80;--muted:#7a6a50;--faint:#b0a090;--border:#e2ddd4;--kente1:#c8780a;--kente2:#b84a1e;--kente3:#1a6060;--kente4:#2a4a80;}
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:var(--sand);min-height:100vh;color:var(--earth);}
+    .nav{height:60px;background:var(--earth);display:flex;align-items:center;justify-content:space-between;padding:0 40px;position:sticky;top:0;z-index:200;border-bottom:1px solid rgba(200,120,10,.18);box-shadow:0 2px 12px rgba(0,0,0,.3);}
+    .nav-logo{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--cream);text-decoration:none;}
+    .nav-logo em{color:var(--gold);font-style:italic;}
+    .nav-right{display:flex;align-items:center;gap:12px;}
+    .nav-user{font-size:13px;color:rgba(248,242,228,.7);font-family:'Lora',serif;font-style:italic;}
+    #teacherName{color:var(--gold);font-style:normal;font-family:'DM Sans',sans-serif;font-weight:600;}
+    .btn-nav{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;background:transparent;border:1px solid rgba(232,168,32,.4);color:var(--cream);padding:7px 18px;border-radius:2px;cursor:pointer;letter-spacing:.3px;transition:all .2s;text-decoration:none;display:inline-block;}
+    .btn-nav:hover{border-color:var(--gold);color:var(--gold);}
+    .btn-nav-filled{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;background:var(--ochre);color:var(--cream);border:none;padding:7px 18px;border-radius:2px;cursor:pointer;letter-spacing:.3px;transition:background .2s;text-decoration:none;display:inline-block;}
+    .btn-nav-filled:hover{background:var(--gold);}
+    .kente-stripe{height:5px;background:repeating-linear-gradient(90deg,var(--kente1) 0,var(--kente1) 18px,var(--kente4) 18px,var(--kente4) 36px,var(--kente3) 36px,var(--kente3) 54px,var(--gold) 54px,var(--gold) 72px,var(--kente2) 72px,var(--kente2) 90px,var(--earth) 90px,var(--earth) 108px,var(--gold) 108px,var(--gold) 126px);}
+    .page-header{background:var(--earth);padding:28px 40px 24px;border-bottom:1px solid rgba(200,120,10,.15);}
+    .page-header-inner{max-width:1400px;margin:0 auto;}
+    .page-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--cream);margin-bottom:4px;}
+    .page-title em{color:var(--gold);font-style:italic;}
+    .page-subtitle{font-family:'Lora',serif;font-style:italic;color:rgba(248,242,228,.55);font-size:14px;}
+    .container{max-width:1400px;margin:0 auto;padding:32px 40px;}
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px;}
+    .stat-card{background:white;padding:24px;border-radius:2px;border:1px solid rgba(200,120,10,.1);box-shadow:0 2px 12px rgba(26,16,8,.06);position:relative;overflow:hidden;}
+    .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--ochre);}
+    .stat-value{font-family:'Playfair Display',serif;font-size:38px;font-weight:900;color:var(--ochre);margin-bottom:4px;line-height:1;}
+    .stat-label{color:var(--muted);font-size:13px;font-weight:500;}
+    .charts-row{display:grid;grid-template-columns:3fr 2fr;gap:16px;margin-bottom:20px;}
+    .chart-card{background:white;border-radius:2px;border:1px solid rgba(200,120,10,.1);box-shadow:0 2px 12px rgba(26,16,8,.06);overflow:hidden;}
+    .chart-head{padding:16px 24px 14px;border-bottom:1px solid var(--border);background:var(--sand);}
+    .chart-eyebrow{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--ochre);margin-bottom:3px;}
+    .chart-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--earth);}
+    .chart-body{padding:20px;}
+    .chart-canvas-wrap{position:relative;height:260px;}
+    .section{background:white;border-radius:2px;border:1px solid rgba(200,120,10,.1);box-shadow:0 2px 12px rgba(26,16,8,.06);margin-bottom:20px;overflow:hidden;}
+    .section-head{display:flex;justify-content:space-between;align-items:center;padding:16px 24px 14px;border-bottom:1px solid var(--border);background:var(--sand);}
+    .section-eyebrow{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--ochre);margin-bottom:3px;}
+    .section-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--earth);}
+    .section-body{padding:20px 24px;}
+    .activity-item{padding:12px 0;border-bottom:1px solid var(--sand);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+    .activity-item:last-child{border-bottom:none;}
+    .activity-left{flex:1;min-width:0;}
+    .activity-user{font-weight:700;color:var(--ochre);font-size:13px;}
+    .activity-q{color:var(--earth);font-size:14px;margin-top:3px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .activity-time{font-size:11px;color:var(--faint);margin-top:4px;}
+    .conf-badge{padding:3px 10px;border-radius:2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;flex-shrink:0;}
+    .conf-badge.high{background:rgba(74,106,58,.12);color:var(--sage);}
+    .conf-badge.medium{background:rgba(232,168,32,.15);color:#7a5500;}
+    .conf-badge.low{background:rgba(184,74,30,.12);color:var(--terr);}
+    .student-item{padding:14px;border:1px solid var(--sand);border-radius:2px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;transition:border-color .2s;}
+    .student-item:hover{border-color:rgba(200,120,10,.35);}
+    .student-item:last-child{margin-bottom:0;}
+    .student-name{font-weight:700;color:var(--earth);font-size:14px;margin-bottom:3px;}
+    .student-meta{font-size:12px;color:var(--muted);}
+    .btn-rate{padding:7px 16px;background:var(--ochre);color:var(--cream);border:none;border-radius:2px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;transition:background .2s;white-space:nowrap;flex-shrink:0;}
+    .btn-rate:hover{background:var(--gold);}
+    /* Modal */
+    .modal{display:none;position:fixed;inset:0;background:rgba(26,16,8,.6);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+    .modal.active{display:flex;}
+    .modal-box{background:white;border:1px solid var(--border);border-radius:4px;padding:36px;max-width:480px;width:90%;box-shadow:0 24px 64px rgba(26,16,8,.22);}
+    .modal-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--earth);margin-bottom:6px;}
+    .modal-sub{font-size:13px;color:var(--muted);margin-bottom:24px;}
+    .form-group{margin-bottom:16px;}
+    .form-label{display:block;margin-bottom:7px;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+    .form-group textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:2px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--earth);background:white;outline:none;resize:vertical;transition:border-color .2s;}
+    .form-group textarea:focus{border-color:var(--ochre);}
+    .star-row{display:flex;gap:6px;margin-bottom:4px;}
+    .star-btn{font-size:28px;cursor:pointer;opacity:.3;transition:opacity .15s,transform .15s;background:none;border:none;padding:0;line-height:1;}
+    .star-btn.active{opacity:1;}
+    .star-btn:hover{opacity:1;transform:scale(1.15);}
+    .modal-buttons{display:flex;gap:10px;margin-top:20px;}
+    .modal-buttons button{flex:1;padding:12px;border-radius:2px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;border:none;transition:all .2s;}
+    .btn-primary{background:var(--ochre);color:var(--cream);}
+    .btn-primary:hover{background:var(--gold);}
+    .btn-secondary{background:transparent;color:var(--muted);border:1.5px solid var(--border) !important;}
+    .btn-secondary:hover{border-color:var(--ochre) !important;color:var(--ochre);}
+    .loading{text-align:center;padding:40px;color:var(--faint);font-family:'Lora',serif;font-style:italic;font-size:13px;}
+    .empty-state{text-align:center;padding:40px;color:var(--faint);font-style:italic;font-size:13px;}
+    .toast{position:fixed;bottom:28px;right:28px;background:var(--earth);color:var(--cream);padding:14px 22px;border-radius:2px;font-size:13px;font-weight:500;z-index:2000;border-left:3px solid var(--ochre);transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none;}
+    .toast.show{transform:translateY(0);opacity:1;}
+    @media(max-width:1000px){.charts-row{grid-template-columns:1fr;}}
+    @media(max-width:768px){.container{padding:20px;}.nav{padding:0 20px;}.page-header{padding:20px;}.stats-grid{grid-template-columns:1fr 1fr;}}
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-logo" href="index.html">Academic <em>Facilitator</em></a>
+  <div class="nav-right">
+    <span class="nav-user">Lecturer: <span id="teacherName">Loading…</span></span>
+    <a class="btn-nav-filled" href="lecturer_upload.html">Upload Materials</a>
+    <button class="btn-nav" onclick="logout()">Logout</button>
+  </div>
+</nav>
+<div class="kente-stripe"></div>
+<div class="page-header">
+  <div class="page-header-inner">
+    <p class="page-subtitle">Monitor student engagement and course analytics</p>
+    <h1 class="page-title">Teacher <em>Dashboard</em></h1>
+  </div>
+</div>
+<div class="container">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-value" id="totalStudents">-</div><div class="stat-label">Total Students</div></div>
+    <div class="stat-card"><div class="stat-value" id="totalQueries">-</div><div class="stat-label">Total Queries</div></div>
+    <div class="stat-card"><div class="stat-value" id="queriesToday">-</div><div class="stat-label">Queries Today</div></div>
+    <div class="stat-card"><div class="stat-value" id="activeStudents">-</div><div class="stat-label">Active (7 days)</div></div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-eyebrow">Analytics</div>
+        <div class="chart-title">Most Asked Questions</div>
+      </div>
+      <div class="chart-body"><div class="chart-canvas-wrap"><canvas id="popularChart"></canvas></div></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-eyebrow">Insights</div>
+        <div class="chart-title">Answer Confidence</div>
+      </div>
+      <div class="chart-body"><div class="chart-canvas-wrap"><canvas id="confChart"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div><div class="section-eyebrow">Needs Attention</div><div class="section-title">Low-Confidence Queries</div></div>
+    </div>
+    <div class="section-body"><div id="difficultQueries"><div class="loading">Loading…</div></div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div><div class="section-eyebrow">Students</div><div class="section-title">Student Engagement</div></div>
+    </div>
+    <div class="section-body"><div id="studentList"><div class="loading">Loading…</div></div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div><div class="section-eyebrow">Live Feed</div><div class="section-title">Recent Activity</div></div>
+    </div>
+    <div class="section-body"><div id="recentActivity"><div class="loading">Loading…</div></div></div>
+  </div>
+</div>
+
+<!-- Rating Modal -->
+<div class="modal" id="ratingModal">
+  <div class="modal-box">
+    <div class="modal-title">Rate Student</div>
+    <div class="modal-sub" id="modalStudentName">—</div>
+    <div class="form-group">
+      <label class="form-label">Rating</label>
+      <div class="star-row" id="starRow">
+        <button class="star-btn" data-v="1">⭐</button>
+        <button class="star-btn" data-v="2">⭐</button>
+        <button class="star-btn" data-v="3">⭐</button>
+        <button class="star-btn" data-v="4">⭐</button>
+        <button class="star-btn" data-v="5">⭐</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Comments (optional)</label>
+      <textarea id="ratingComments" rows="3" placeholder="Add feedback for this student…"></textarea>
+    </div>
+    <div class="modal-buttons">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="submitRating()">Submit Rating</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL = window.location.protocol + '//' + window.location.hostname + ':8000';
+const SESSION = localStorage.getItem('session_id');
+let currentUser = null, ratingStudentId = null, selectedRating = 4;
+let popularChartInst = null, confChartInst = null;
+
+window.addEventListener('load', async () => {
+  const cached = JSON.parse(localStorage.getItem('user') || 'null');
+  if (!SESSION) { window.location.href = 'login.html'; return; }
+  try {
+    const r = await fetch(`${API_URL}/auth/me?session_id=${SESSION}`);
+    const d = await r.json();
+    if (!d.success) { localStorage.removeItem('session_id'); window.location.href = 'login.html'; return; }
+    // Allow lecturer OR admin@admin.com
+    if (d.user.role === 'student') { window.location.href = 'student_dashboard.html'; return; }
+    if (d.user.role !== 'lecturer' && d.user.email !== 'admin@admin.com') { window.location.href = 'login.html'; return; }
+    currentUser = d.user; localStorage.setItem('user', JSON.stringify(d.user));
+  } catch {
+    if (cached && (cached.role === 'lecturer' || cached.email === 'admin@admin.com')) currentUser = cached;
+    else { window.location.href = 'login.html'; return; }
+  }
+  document.getElementById('teacherName').textContent = currentUser.full_name;
+  loadDashboard();
+});
+
+async function loadDashboard() {
+  try {
+    const r = await fetch(`${API_URL}/api/teacher/stats?session_id=${SESSION}`);
+    if (!r.ok) throw new Error();
+    const data = await r.json();
+    if (data.error) throw new Error(data.error);
+
+    document.getElementById('totalStudents').textContent  = data.total_students  ?? 0;
+    document.getElementById('totalQueries').textContent   = data.total_queries   ?? 0;
+    document.getElementById('queriesToday').textContent   = data.queries_today   ?? 0;
+    document.getElementById('activeStudents').textContent = data.active_students ?? 0;
+
+    renderPopularChart(data.popular_questions || []);
+    renderConfChart(data.recent_activity || []);
+    renderDifficult(data.difficult_queries || []);
+    renderStudents(data.student_list || []);
+    renderActivity(data.recent_activity || []);
+  } catch {
+    ['totalStudents','totalQueries','queriesToday','activeStudents'].forEach(id => document.getElementById(id).textContent = '0');
+    renderPopularChart([]); renderConfChart([]); renderDifficult([]); renderStudents([]); renderActivity([]);
+  }
+}
+
+const TOOLTIP_OPTS = {
+  backgroundColor:'rgba(26,16,8,.92)',titleColor:'#e8a820',bodyColor:'#f8f2e4',
+  padding:12,displayColors:false,
+  titleFont:{family:"'Playfair Display',serif",size:13},
+  bodyFont:{family:"'DM Sans',sans-serif",size:12}
+};
+
+function renderPopularChart(questions) {
+  if (popularChartInst) { popularChartInst.destroy(); popularChartInst = null; }
+  const wrap = document.getElementById('popularChart').parentElement;
+  if (!questions.length) { wrap.innerHTML = '<div class="empty-state">No question data yet</div>'; return; }
+  const ctx = document.getElementById('popularChart') || (() => { wrap.innerHTML = '<canvas id="popularChart"></canvas>'; return document.getElementById('popularChart'); })();
+  const top = questions.slice(0, 7);
+  popularChartInst = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: top.map(q => q.question.length > 40 ? q.question.slice(0,40)+'…' : q.question),
+      datasets: [{ data: top.map(q => q.count), backgroundColor: top.map((_,i) => `rgba(200,120,10,${0.9 - i*0.08})`), borderRadius: 2, borderSkipped: false }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { ...TOOLTIP_OPTS, displayColors: false } },
+      scales: {
+        x: { beginAtZero: true, ticks: { stepSize: 1, color:'#7a6a50', font:{size:11,family:"'DM Sans',sans-serif"} }, grid: { color:'rgba(226,221,212,.4)', drawBorder: false } },
+        y: { ticks: { color:'#1a1008', font:{size:11,family:"'DM Sans',sans-serif"} }, grid: { display:false } }
+      }
+    }
+  });
+}
+
+function renderConfChart(activity) {
+  if (confChartInst) { confChartInst.destroy(); confChartInst = null; }
+  const wrap = document.getElementById('confChart').parentElement;
+  const high = activity.filter(a=>a.confidence==='high').length;
+  const medium = activity.filter(a=>a.confidence==='medium').length;
+  const low = activity.filter(a=>a.confidence==='low').length;
+  const total = high + medium + low;
+  if (!total) { wrap.innerHTML = '<div class="empty-state">No data yet</div>'; return; }
+  const ctx = document.getElementById('confChart') || (() => { wrap.innerHTML = '<canvas id="confChart"></canvas>'; return document.getElementById('confChart'); })();
+  confChartInst = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['High', 'Medium', 'Low'],
+      datasets: [{ data:[high,medium,low], backgroundColor:['rgba(74,106,58,.85)','rgba(232,168,32,.85)','rgba(184,74,30,.85)'], borderColor:'#fff', borderWidth:3, hoverOffset:6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout:'62%',
+      plugins: {
+        legend: { display:true, position:'bottom', labels:{ padding:16, color:'#1a1008', font:{size:12,family:"'DM Sans',sans-serif",weight:'600'} } },
+        tooltip: { ...TOOLTIP_OPTS, displayColors:true, callbacks: { label: ctx => `  ${ctx.label}: ${ctx.parsed} (${((ctx.parsed/total)*100).toFixed(1)}%)` } }
+      }
+    }
+  });
+}
+
+function renderDifficult(queries) {
+  const c = document.getElementById('difficultQueries');
+  if (!queries.length) { c.innerHTML = '<div class="empty-state">No low-confidence queries — great coverage!</div>'; return; }
+  c.innerHTML = queries.slice(0,12).map(q => `
+    <div class="activity-item">
+      <div class="activity-left">
+        <div class="activity-q">${esc(q.question)}</div>
+        <div class="activity-time">${esc(q.user_name||'Student')} · ${fmtTime(q.timestamp)}</div>
+      </div>
+      <span class="conf-badge low">low</span>
+    </div>`).join('');
+}
+
+function renderStudents(students) {
+  const c = document.getElementById('studentList');
+  if (!students.length) { c.innerHTML = '<div class="empty-state">No students yet</div>'; return; }
+  c.innerHTML = students.map(s => `
+    <div class="student-item">
+      <div>
+        <div class="student-name">${esc(s.user_name||'Unknown')}</div>
+        <div class="student-meta">${s.query_count} queries · Last active: ${fmtTime(s.last_active)}</div>
+      </div>
+      <button class="btn-rate" onclick="openModal('${escA(s.user_id)}','${escA(s.user_name||'Student')}')">Rate</button>
+    </div>`).join('');
+}
+
+function renderActivity(activity) {
+  const c = document.getElementById('recentActivity');
+  if (!activity.length) { c.innerHTML = '<div class="empty-state">No recent activity</div>'; return; }
+  c.innerHTML = activity.slice(0,15).map(a => `
+    <div class="activity-item">
+      <div class="activity-left">
+        <span class="activity-user">${esc(a.user_name||'Student')}</span>
+        <div class="activity-q">${esc(a.question)}</div>
+        <div class="activity-time">${fmtTime(a.timestamp)}</div>
+      </div>
+      <span class="conf-badge ${a.confidence||''}">${a.confidence||'—'}</span>
+    </div>`).join('');
+}
+
+/* Modal */
+function openModal(id, name) {
+  ratingStudentId = id; selectedRating = 4;
+  document.getElementById('modalStudentName').textContent = name;
+  document.getElementById('ratingComments').value = '';
+  updateStars(4);
+  document.getElementById('ratingModal').classList.add('active');
+}
+function closeModal() { document.getElementById('ratingModal').classList.remove('active'); ratingStudentId = null; }
+
+document.getElementById('starRow').addEventListener('click', e => {
+  const btn = e.target.closest('.star-btn'); if (!btn) return;
+  selectedRating = +btn.dataset.v; updateStars(selectedRating);
+});
+function updateStars(val) {
+  document.querySelectorAll('.star-btn').forEach(b => b.classList.toggle('active', +b.dataset.v <= val));
+}
+
+async function submitRating() {
+  if (!ratingStudentId) return;
+  const comments = document.getElementById('ratingComments').value;
+  try {
+    // Send as query params — FastAPI endpoint expects query params not body
+    const params = new URLSearchParams({
+      session_id: SESSION,
+      student_id: ratingStudentId,
+      rating: selectedRating,
+      comments: comments
+    });
+    const r = await fetch(`${API_URL}/api/teacher/rate?${params}`, { method: 'POST' });
+    const data = await r.json();
+    if (data.success) { showToast('Rating submitted!'); closeModal(); }
+    else showToast('Error: ' + (data.error || 'Failed'));
+  } catch { showToast('Connection error'); }
+}
+
+function fmtTime(ts) {
+  if (!ts) return 'Never';
+  const d=new Date(ts), now=new Date(), diff=now-d, h=Math.floor(diff/3600000), days=Math.floor(diff/86400000);
+  if (h<1) return 'Just now'; if (h<24) return `${h}h ago`; if (days<7) return `${days}d ago`; return d.toLocaleDateString();
+}
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escA(s) { return String(s||'').replace(/'/g,"\\'").replace(/"/g,'\\"'); }
+function showToast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000);
+}
+function logout() {
+  try { fetch(`${API_URL}/auth/logout?session_id=${SESSION}`,{method:'POST'}); } catch{}
+  localStorage.removeItem('session_id'); localStorage.removeItem('user'); window.location.href='login.html';
+}
+
+setInterval(loadDashboard, 30000);
+</script>
+</body>
+</html>

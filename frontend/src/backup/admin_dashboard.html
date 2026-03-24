@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Academic Facilitator</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --earth: #1a1008;
+      --ochre: #c8780a;
+      --terr: #b84a1e;
+      --gold: #e8a820;
+      --cream: #f8f2e4;
+      --sand: #ede4d0;
+      --sage: #4a6a3a;
+      --teal: #1a6060;
+      --navy: #2a4a80;
+      --muted: #7a6a50;
+      --faint: #b0a090;
+      --border: #e2ddd4;
+      --kente1: #c8780a;
+      --kente2: #b84a1e;
+      --kente3: #1a6060;
+      --kente4: #2a4a80;
+    }
+
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--earth);
+      min-height: 100vh;
+    }
+
+    .nav {
+      height: 68px;
+      background: rgba(26, 16, 8, .97);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      border-bottom: 1px solid rgba(200, 120, 10, .2);
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, .3);
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--cream);
+      text-decoration: none;
+    }
+
+    .nav-logo span {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-user {
+      font-size: 13px;
+      color: rgba(248, 242, 228, .55);
+    }
+
+    .btn-ghost {
+      font-size: 12px;
+      font-weight: 500;
+      background: transparent;
+      border: 1px solid rgba(232, 168, 32, .3);
+      color: rgba(248, 242, 228, .7);
+      padding: 7px 16px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all .25s;
+      letter-spacing: .3px;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .kente-stripe {
+      height: 6px;
+      background: repeating-linear-gradient(90deg, var(--kente1) 0 16px, var(--kente4) 16px 32px, var(--kente3) 32px 48px, var(--gold) 48px 64px, var(--kente2) 64px 80px, var(--earth) 80px 96px, var(--gold) 96px 112px);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 36px 24px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(26, 16, 8, .06);
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(26, 16, 8, .1);
+    }
+
+    .stat-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--ochre);
+      margin-bottom: 6px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Charts row */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .section {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(26, 16, 8, .06);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--sand);
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--earth);
+    }
+
+    .section-body {
+      padding: 24px;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      height: 280px;
+    }
+
+    /* Table */
+    .user-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .user-table th {
+      text-align: left;
+      padding: 10px 14px;
+      background: var(--sand);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .user-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(226, 221, 212, .5);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    .user-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .user-table tbody tr:hover td {
+      background: rgba(237, 228, 208, .3);
+    }
+
+    .role-badge {
+      padding: 3px 10px;
+      border-radius: 2px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .role-student {
+      background: rgba(26, 96, 96, .12);
+      color: var(--teal);
+    }
+
+    .role-lecturer {
+      background: rgba(200, 120, 10, .12);
+      color: var(--ochre);
+    }
+
+    .role-admin {
+      background: rgba(184, 74, 30, .12);
+      color: var(--terr);
+    }
+
+    /* Uploads */
+    .upload-item {
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(226, 221, 212, .5);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .upload-item:last-child {
+      border-bottom: none;
+    }
+
+    .upload-filename {
+      font-weight: 600;
+      color: var(--earth);
+      margin-bottom: 3px;
+      font-size: 14px;
+    }
+
+    .upload-meta {
+      font-size: 11px;
+      color: var(--faint);
+    }
+
+    .upload-badge {
+      background: var(--sand);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 2px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      padding: 9px 20px;
+      background: var(--ochre);
+      color: var(--cream);
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background .25s;
+      letter-spacing: .3px;
+    }
+
+    .btn-primary:hover {
+      background: var(--gold);
+    }
+
+    .btn-danger {
+      padding: 5px 12px;
+      background: transparent;
+      color: var(--terr);
+      border: 1px solid rgba(184, 74, 30, .35);
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all .2s;
+    }
+
+    .btn-danger:hover {
+      background: var(--terr);
+      color: var(--cream);
+    }
+
+    .btn-secondary {
+      padding: 9px 18px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all .2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ochre);
+      color: var(--ochre);
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 16, 8, .6);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 36px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 24px 64px rgba(26, 16, 8, .22);
+    }
+
+    .modal-content h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--earth);
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--earth);
+      background: #fff;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--ochre);
+      box-shadow: 0 0 0 3px rgba(200, 120, 10, .1);
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .modal-buttons button {
+      flex: 1;
+      padding: 12px;
+    }
+
+    .loading,
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--faint);
+      font-size: 13px;
+    }
+
+    /* Reset KB */
+    .btn-reset {
+      padding: 9px 18px;
+      background: transparent;
+      color: var(--terr);
+      border: 1.5px solid rgba(184, 74, 30, .4);
+      border-radius: 2px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .3px;
+      transition: all .25s;
+    }
+
+    .btn-reset:hover {
+      background: var(--terr);
+      color: white;
+      border-color: var(--terr);
+    }
+
+    .reset-modal .modal-content {
+      border-top: 4px solid var(--terr);
+    }
+
+    .reset-modal .modal-content h3 {
+      color: var(--terr);
+    }
+
+    .warning-box {
+      background: rgba(184, 74, 30, .07);
+      border: 1px solid rgba(184, 74, 30, .2);
+      border-radius: 2px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: var(--earth);
+      line-height: 1.6;
+    }
+
+    .warning-box strong {
+      color: var(--terr);
+    }
+
+    .checklist {
+      list-style: none;
+      margin: 10px 0 0;
+      padding: 0;
+    }
+
+    .checklist li {
+      padding: 4px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .checklist li::before {
+      content: '✕ ';
+      color: var(--terr);
+      font-weight: 700;
+    }
+
+    .report-box {
+      background: var(--sand);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 14px 16px;
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--earth);
+      white-space: pre-wrap;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .btn-danger-filled {
+      padding: 12px;
+      background: var(--terr);
+      color: white;
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .3px;
+      transition: background .2s;
+    }
+
+    .btn-danger-filled:hover {
+      background: #9a3010;
+    }
+
+    .btn-danger-filled:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: var(--earth);
+      color: var(--cream);
+      padding: 14px 22px;
+      border-radius: 2px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 2000;
+      border-left: 3px solid var(--ochre);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all .3s;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media(max-width:1000px) {
+      .charts-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width:768px) {
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .user-table {
+        font-size: 12px;
+      }
+
+      .user-table th,
+      .user-table td {
+        padding: 8px;
+      }
+    }
+
+    /* Reset KB button */
+    .btn-reset {
+      padding: 7px 16px;
+      background: transparent;
+      color: rgba(184, 74, 30, .85);
+      border: 1px solid rgba(184, 74, 30, .4);
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .3px;
+      transition: all .25s;
+    }
+
+    .btn-reset:hover {
+      background: var(--terr);
+      color: white;
+      border-color: var(--terr);
+    }
+
+    .reset-modal .modal-content {
+      border-top: 4px solid var(--terr);
+    }
+
+    .warning-box {
+      background: rgba(184, 74, 30, .07);
+      border: 1px solid rgba(184, 74, 30, .2);
+      border-radius: 2px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: var(--earth);
+      line-height: 1.6;
+    }
+
+    .warning-box strong {
+      color: var(--terr);
+    }
+
+    .checklist {
+      list-style: none;
+      margin: 10px 0 0;
+      padding: 0;
+    }
+
+    .checklist li {
+      padding: 4px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .checklist li::before {
+      content: "✕ ";
+      color: var(--terr);
+      font-weight: 700;
+    }
+
+    .report-box {
+      background: var(--sand);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 14px 16px;
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--earth);
+      white-space: pre-wrap;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .btn-danger-filled {
+      flex: 1;
+      padding: 12px;
+      background: var(--terr);
+      color: white;
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .3px;
+      transition: background .2s;
+    }
+
+    .btn-danger-filled:hover {
+      background: #9a3010;
+    }
+
+    .btn-danger-filled:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .btn-reset {
+      padding: 7px 16px;
+      background: transparent;
+      color: rgba(184, 74, 30, .85);
+      border: 1px solid rgba(184, 74, 30, .4);
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .3px;
+      transition: all .25s;
+    }
+
+    .btn-reset:hover {
+      background: var(--terr);
+      color: white;
+      border-color: var(--terr);
+    }
+
+    .warning-box {
+      background: rgba(184, 74, 30, .07);
+      border: 1px solid rgba(184, 74, 30, .2);
+      border-radius: 2px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: var(--earth);
+      line-height: 1.6;
+    }
+
+    .warning-box strong {
+      color: var(--terr);
+    }
+
+    .checklist {
+      list-style: none;
+      margin: 10px 0 0;
+      padding: 0;
+    }
+
+    .checklist li {
+      padding: 4px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .checklist li::before {
+      content: "✕ ";
+      color: var(--terr);
+      font-weight: 700;
+    }
+
+    .report-box {
+      background: var(--sand);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 14px 16px;
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--earth);
+      white-space: pre-wrap;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .btn-danger-filled {
+      flex: 1;
+      padding: 12px;
+      background: var(--terr);
+      color: white;
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .3px;
+      transition: background .2s;
+    }
+
+    .btn-danger-filled:hover {
+      background: #9a3010;
+    }
+
+    .btn-danger-filled:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="nav">
+    <a href="index.html" class="nav-logo">Academic <span>Facilitator</span></a>
+    <div class="nav-right">
+      <span class="nav-user" id="adminName">Admin</span>
+      <button class="btn-reset" onclick="openResetModal()">🗑 Reset Knowledge Base</button>
+      <button class="btn-reset" onclick="openResetModal()">🗑 Reset Knowledge Base</button>
+      <button class="btn-reset" onclick="openResetModal()">🗑 Reset Knowledge Base</button>
+      <button class="btn-ghost" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+  <div class="kente-stripe"></div>
+
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="totalQueries">-</div>
+        <div class="stat-label">Total Queries</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="totalStudents">-</div>
+        <div class="stat-label">Total Students</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="totalUploads">-</div>
+        <div class="stat-label">Content Uploads</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="totalChunks">-</div>
+        <div class="stat-label">Knowledge Chunks</div>
+      </div>
+    </div>
+
+    <!-- Charts row: queries/day bar + confidence doughnut -->
+    <div class="charts-row">
+      <div class="section" style="margin-bottom:0;">
+        <div class="section-head">
+          <div class="section-title">📊 Queries Per Day (Last 7 Days)</div>
+        </div>
+        <div class="section-body">
+          <div class="chart-canvas-wrap"><canvas id="queriesChart"></canvas></div>
+        </div>
+      </div>
+      <div class="section" style="margin-bottom:0;">
+        <div class="section-head">
+          <div class="section-title">🎯 Confidence Distribution</div>
+        </div>
+        <div class="section-body">
+          <div class="chart-canvas-wrap"><canvas id="confChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-bottom:20px;"></div>
+
+    <!-- User table -->
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">👥 User Management</div>
+        <button class="btn-primary" onclick="openAddUserModal()">+ Add User</button>
+      </div>
+      <div class="section-body" style="padding:0;">
+        <div style="overflow-x:auto;">
+          <table class="user-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Department</th>
+                <th>Created</th>
+                <th>Queries</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody">
+              <tr>
+                <td colspan="7">
+                  <div class="loading">Loading users…</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent uploads -->
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">📁 Recent Content Uploads</div>
+      </div>
+      <div class="section-body">
+        <div id="recentUploads">
+          <div class="loading">Loading…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add User Modal -->
+  <div class="modal" id="addUserModal">
+    <div class="modal-content">
+      <h3>Add New User</h3>
+      <div class="form-group"><label>Full Name *</label><input type="text" id="newUserName" required></div>
+      <div class="form-group"><label>Email *</label><input type="email" id="newUserEmail" required></div>
+      <div class="form-group"><label>Password *</label><input type="password" id="newUserPassword" required
+          minlength="6"></div>
+      <div class="form-group"><label>Role *</label>
+        <select id="newUserRole">
+          <option value="student">Student</option>
+          <option value="lecturer">Lecturer</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Department</label><input type="text" id="newUserDept" placeholder="Optional"></div>
+      <div class="modal-buttons">
+        <button class="btn-secondary" onclick="closeAddUserModal()">Cancel</button>
+        <button class="btn-primary" onclick="addUser()">Add User</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <!-- Reset Knowledge Base Modal -->
+  <div class="modal reset-modal" id="resetModal">
+    <div class="modal-content" style="max-width:520px;">
+      <h3>⚠ Reset Knowledge Base</h3>
+      <div class="warning-box">
+        <strong>This action is permanent and cannot be undone.</strong>
+        <ul class="checklist">
+          <li>All ChromaDB vectors &amp; embeddings</li>
+          <li>All uploaded documents and audio files</li>
+          <li>Upload history in analytics</li>
+        </ul>
+        User accounts, query history and ratings are <strong>not</strong> affected.
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">
+        Type <strong style="color:var(--earth);">RESET</strong> below to confirm:
+      </p>
+      <input type="text" id="resetConfirmInput" placeholder="Type RESET here"
+        style="width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:2px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s;"
+        oninput="checkResetInput()">
+      <div class="report-box" id="resetReport"></div>
+      <div class="modal-buttons" style="margin-top:20px;">
+        <button class="btn-secondary" id="resetCancelBtn" onclick="closeResetModal()">Cancel</button>
+        <button class="btn-danger-filled" id="resetConfirmBtn" disabled onclick="doReset()">Delete Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = window.location.protocol + '//' + window.location.hostname + ':8000';
+    let currentUser = null;
+    const SESSION = localStorage.getItem('session_id');
+    let queriesChartInst = null, confChartInst = null;
+
+    window.addEventListener('load', async () => {
+      const cached = JSON.parse(localStorage.getItem('user') || 'null');
+      if (!SESSION) { window.location.href = 'login.html'; return; }
+      try {
+        const r = await fetch(`${API_URL}/auth/me?session_id=${SESSION}`);
+        const d = await r.json();
+        if (!d.success) { localStorage.removeItem('session_id'); window.location.href = 'login.html'; return; }
+        if (d.user.role === 'student') { window.location.href = 'student_dashboard.html'; return; }
+        if (d.user.email !== 'admin@admin.com' && d.user.role !== 'admin') {
+          window.location.href = d.user.role === 'lecturer' ? 'teacher_dashboard.html' : 'login.html'; return;
+        }
+        currentUser = d.user; localStorage.setItem('user', JSON.stringify(d.user));
+      } catch {
+        if (SESSION && cached && cached.email === 'admin@admin.com') currentUser = cached;
+        else { window.location.href = 'login.html'; return; }
+      }
+      document.getElementById('adminName').textContent = currentUser.full_name;
+      loadDashboard();
+    });
+
+    async function loadDashboard() {
+      try {
+        const r = await fetch(`${API_URL}/api/admin/stats?session_id=${SESSION}`);
+        if (!r.ok) throw new Error();
+        const data = await r.json();
+        if (data.error) throw new Error(data.error);
+
+        /* stats — backend returns: total_queries, total_students, total_uploads, total_chunks, queries_by_day, confidence_distribution, recent_uploads */
+        document.getElementById('totalQueries').textContent = data.total_queries ?? 0;
+        document.getElementById('totalStudents').textContent = data.total_students ?? 0;
+        document.getElementById('totalUploads').textContent = data.total_uploads ?? 0;
+        document.getElementById('totalChunks').textContent = data.total_chunks ?? 0;
+
+        renderQueriesChart(data.queries_by_day || []);
+        renderConfChart(data.confidence_distribution || {});
+        renderUploads(data.recent_uploads || []);
+      } catch {
+        ['totalQueries', 'totalStudents', 'totalUploads', 'totalChunks'].forEach(id => document.getElementById(id).textContent = '0');
+        renderQueriesChart([]); renderConfChart({}); renderUploads([]);
+      }
+      await loadUsers();
+    }
+
+    const TOOLTIP_OPTS = {
+      backgroundColor: 'rgba(26,16,8,.92)', titleColor: '#e8a820', bodyColor: '#f8f2e4',
+      padding: 12, displayColors: false,
+      titleFont: { family: "'Playfair Display',serif", size: 13 }, bodyFont: { family: "'DM Sans',sans-serif", size: 12 }
+    };
+
+    function renderQueriesChart(data) {
+      if (queriesChartInst) { queriesChartInst.destroy(); queriesChartInst = null; }
+      const wrap = document.getElementById('queriesChart').parentElement;
+      if (!data.length) { wrap.innerHTML = '<div class="empty-state">No query data for the last 7 days</div>'; return; }
+      const ctx = document.getElementById('queriesChart');
+      queriesChartInst = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.map(d => { const dt = new Date(d.date); return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }),
+          datasets: [{
+            label: 'Queries',
+            data: data.map(d => d.count),
+            backgroundColor: 'rgba(200,120,10,0.85)',
+            borderColor: 'rgba(200,120,10,1)',
+            borderWidth: 1,
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { ...TOOLTIP_OPTS, displayColors: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1, color: '#7a6a50', font: { size: 11, family: "'DM Sans',sans-serif" } }, grid: { color: 'rgba(226,221,212,.4)', drawBorder: false } },
+            x: { ticks: { color: '#7a6a50', font: { size: 11, family: "'DM Sans',sans-serif" } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderConfChart(dist) {
+      if (confChartInst) { confChartInst.destroy(); confChartInst = null; }
+      const wrap = document.getElementById('confChart').parentElement;
+      /* backend returns {high: N, medium: N, low: N} via confidence_distribution */
+      const high = dist.high || 0, medium = dist.medium || 0, low = dist.low || 0;
+      const total = high + medium + low;
+      if (!total) { wrap.innerHTML = '<div class="empty-state">No confidence data yet</div>'; return; }
+      const ctx = document.getElementById('confChart');
+      confChartInst = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['High Confidence', 'Medium Confidence', 'Low Confidence'],
+          datasets: [{ data: [high, medium, low], backgroundColor: ['rgba(74,106,58,.9)', 'rgba(232,168,32,.9)', 'rgba(184,74,30,.9)'], borderColor: '#fff', borderWidth: 3, hoverOffset: 6 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '58%',
+          plugins: {
+            legend: { display: true, position: 'bottom', labels: { padding: 16, color: '#1a1008', font: { size: 12, family: "'DM Sans',sans-serif", weight: '600' } } },
+            tooltip: { ...TOOLTIP_OPTS, displayColors: true, callbacks: { label: ctx => `  ${ctx.label}: ${ctx.parsed} (${((ctx.parsed / total) * 100).toFixed(1)}%)` } }
+          }
+        }
+      });
+    }
+
+    async function loadUsers() {
+      const tbody = document.getElementById('userTableBody');
+      try {
+        const r = await fetch(`${API_URL}/api/admin/users?session_id=${SESSION}`);
+        if (!r.ok) throw new Error();
+        const data = await r.json();
+        if (data.error) throw new Error(data.error);
+        if (!data.users || !data.users.length) {
+          tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state">No users found</div></td></tr>'; return;
+        }
+        tbody.innerHTML = data.users.map(u => `
+      <tr>
+        <td>${esc(u.full_name)}</td>
+        <td>${esc(u.email)}</td>
+        <td><span class="role-badge role-${u.role}">${u.role}</span></td>
+        <td>${esc(u.department || '—')}</td>
+        <td>${fmtDate(u.created_at)}</td>
+        <td>${u.query_count ?? 0}</td>
+        <td><button class="btn-danger" onclick="deleteUser('${escA(u.user_id)}','${escA(u.full_name)}')">Delete</button></td>
+      </tr>`).join('');
+      } catch {
+        tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state">Could not load users</div></td></tr>';
+      }
+    }
+
+    function renderUploads(uploads) {
+      const c = document.getElementById('recentUploads');
+      if (!uploads.length) { c.innerHTML = '<div class="empty-state">No uploads yet</div>'; return; }
+      c.innerHTML = uploads.map(u => `
+    <div class="upload-item">
+      <div>
+        <div class="upload-filename">${esc(u.file_name)}</div>
+        <div class="upload-meta">${esc(u.uploader_name || '—')} · ${esc(u.course_id || '—')} · ${fmtDate(u.upload_date)}</div>
+      </div>
+      <span class="upload-badge">${u.chunks_created ?? 0} chunks</span>
+    </div>`).join('');
+    }
+
+    /* Modal */
+    function openAddUserModal() { document.getElementById('addUserModal').classList.add('active'); }
+    function closeAddUserModal() {
+      document.getElementById('addUserModal').classList.remove('active');
+      ['newUserName', 'newUserEmail', 'newUserPassword', 'newUserDept'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    async function addUser() {
+      const name = document.getElementById('newUserName').value, email = document.getElementById('newUserEmail').value,
+        password = document.getElementById('newUserPassword').value, role = document.getElementById('newUserRole').value,
+        dept = document.getElementById('newUserDept').value;
+      if (!name || !email || !password) { showToast('Please fill in all required fields'); return; }
+      try {
+        const r = await fetch(`${API_URL}/auth/register`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, full_name: name, role, department: dept || null })
+        });
+        const data = await r.json();
+        if (data.success) { showToast('User added!'); closeAddUserModal(); loadUsers(); }
+        else showToast('Error: ' + (data.error || 'Failed'));
+      } catch { showToast('Error adding user'); }
+    }
+
+    async function deleteUser(userId, userName) {
+      if (!confirm(`Delete ${userName}?`)) return;
+      try {
+        const r = await fetch(`${API_URL}/api/admin/user/${userId}?session_id=${SESSION}`, { method: 'DELETE' });
+        if (r.ok) { showToast('User deleted'); loadUsers(); }
+        else showToast('Failed to delete user');
+      } catch { showToast('Error'); }
+    }
+
+    function fmtDate(ts) { return ts ? new Date(ts).toLocaleDateString() : '—'; }
+    function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function escA(s) { return String(s || '').replace(/'/g, "\\'").replace(/"/g, '\\"'); }
+    function showToast(msg) {
+      const t = document.getElementById('toast'); t.textContent = msg;
+      t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000);
+    }
+    function logout() {
+      try { fetch(`${API_URL}/auth/logout?session_id=${SESSION}`, { method: 'POST' }); } catch { }
+      localStorage.removeItem('session_id'); localStorage.removeItem('user'); window.location.href = 'login.html';
+    }
+
+
+    /* ── Reset Knowledge Base ── */
+    function openResetModal() {
+      document.getElementById('resetConfirmInput').value = '';
+      document.getElementById('resetConfirmBtn').disabled = true;
+      document.getElementById('resetReport').style.display = 'none';
+      document.getElementById('resetReport').textContent = '';
+      document.getElementById('resetCancelBtn').textContent = 'Cancel';
+      document.getElementById('resetCancelBtn').style.display = '';
+      document.getElementById('resetConfirmBtn').textContent = 'Delete Everything';
+      document.getElementById('resetModal').classList.add('active');
+    }
+    function closeResetModal() {
+      document.getElementById('resetModal').classList.remove('active');
+    }
+    function checkResetInput() {
+      const val = document.getElementById('resetConfirmInput').value;
+      document.getElementById('resetConfirmBtn').disabled = (val !== 'RESET');
+    }
+    async function doReset() {
+      const btn = document.getElementById('resetConfirmBtn');
+      const cancel = document.getElementById('resetCancelBtn');
+      const report = document.getElementById('resetReport');
+      btn.disabled = true; btn.textContent = 'Resetting…'; cancel.style.display = 'none';
+      try {
+        const r = await fetch(`${API_URL}/api/admin/reset-knowledge-base?session_id=${SESSION}&confirm=yes`, { method: 'POST' });
+        const data = await r.json();
+        report.style.display = 'block';
+        if (data.success) {
+          report.textContent = '✓ Reset complete\n\n' + JSON.stringify(data.report, null, 2);
+          report.style.background = 'rgba(74,106,58,.08)';
+          btn.textContent = 'Done ✓'; cancel.textContent = 'Close'; cancel.style.display = '';
+          showToast('Knowledge base cleared successfully'); loadDashboard();
+        } else {
+          report.textContent = '✗ Error: ' + (data.error || 'Unknown');
+          report.style.background = 'rgba(184,74,30,.07)';
+          btn.textContent = 'Delete Everything'; btn.disabled = false; cancel.style.display = '';
+        }
+      } catch (e) {
+        report.style.display = 'block'; report.textContent = '✗ Connection error: ' + e.message;
+        btn.textContent = 'Delete Everything'; btn.disabled = false; cancel.style.display = '';
+      }
+    }
+
+    setInterval(loadDashboard, 60000);
+  </script>
+</body>
+
+</html>

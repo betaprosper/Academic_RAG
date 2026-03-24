@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Academic Facilitator</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --earth: #1a1008;
+      --ochre: #c8780a;
+      --terr: #b84a1e;
+      --gold: #e8a820;
+      --cream: #f8f2e4;
+      --sand: #ede4d0;
+      --sage: #4a6a3a;
+      --kente1: #c8780a;
+      --kente2: #b84a1e;
+      --kente3: #1a6060;
+      --kente4: #2a4a80;
+      --muted: #7a6a50;
+      --faint: #b0a090;
+      --border: #e2ddd4;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--sand);
+      color: var(--earth);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1000;
+      opacity: .3;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    }
+
+    .nav {
+      height: 68px;
+      background: rgba(26, 16, 8, .96);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      border-bottom: 1px solid rgba(200, 120, 10, .2);
+      position: sticky;
+      top: 0;
+      z-index: 500;
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--cream);
+      text-decoration: none;
+    }
+
+    .nav-logo span {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .btn-outline {
+      font-size: 13px;
+      font-weight: 500;
+      background: transparent;
+      border: 1px solid rgba(232, 168, 32, .4);
+      color: var(--cream);
+      padding: 9px 22px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all .25s;
+      letter-spacing: .3px;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .kente-stripe {
+      height: 8px;
+      flex-shrink: 0;
+      background: repeating-linear-gradient(90deg,
+          var(--kente1) 0 18px, var(--kente4) 18px 36px,
+          var(--kente3) 36px 54px, var(--gold) 54px 72px,
+          var(--kente2) 72px 90px, var(--earth) 90px 108px,
+          var(--gold) 108px 126px);
+    }
+
+    .page-body {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 60px 20px;
+      background: var(--sand);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: .04;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='60' cy='60' r='40' fill='none' stroke='%23c8780a' stroke-width='1.5'/%3E%3Ccircle cx='60' cy='60' r='20' fill='none' stroke='%23c8780a' stroke-width='1'/%3E%3Cline x1='20' y1='60' x2='100' y2='60' stroke='%23c8780a' stroke-width='1'/%3E%3Cline x1='60' y1='20' x2='60' y2='100' stroke='%23c8780a' stroke-width='1'/%3E%3C/svg%3E");
+      background-size: 120px 120px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      box-shadow: 0 12px 48px rgba(26, 16, 8, .12);
+      width: 100%;
+      max-width: 420px;
+      padding: 48px 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-eyebrow {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--ochre);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-eyebrow::before {
+      content: '';
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--ochre);
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--earth);
+      margin-bottom: 6px;
+      line-height: 1.15;
+    }
+
+    .card-title em {
+      font-style: italic;
+      color: var(--ochre);
+    }
+
+    .card-sub {
+      font-size: 13px;
+      color: var(--muted);
+      font-family: 'Lora', serif;
+      font-style: italic;
+      margin-bottom: 32px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--earth);
+      background: #fff;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+
+    input[type="email"]:focus,
+    input[type="password"]:focus {
+      border-color: var(--ochre);
+      box-shadow: 0 0 0 3px rgba(200, 120, 10, .1);
+    }
+
+    input::placeholder {
+      color: var(--faint);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      margin-top: 4px;
+      background: var(--ochre);
+      color: var(--cream);
+      border: none;
+      border-radius: 2px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: .5px;
+      transition: background .25s;
+    }
+
+    .submit-btn:hover {
+      background: var(--gold);
+    }
+
+    .submit-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .message {
+      padding: 12px 14px;
+      border-radius: 2px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .message.success {
+      background: rgba(74, 106, 58, .1);
+      color: #2e5a1e;
+      border: 1px solid rgba(74, 106, 58, .3);
+    }
+
+    .message.error {
+      background: rgba(184, 74, 30, .08);
+      color: var(--terr);
+      border: 1px solid rgba(184, 74, 30, .25);
+    }
+
+    .message.active {
+      display: block;
+    }
+
+    /* Retry indicator */
+    .retry-dots {
+      display: inline-block;
+      margin-left: 4px;
+    }
+
+    .retry-dots::after {
+      content: '';
+      animation: dots 1.2s steps(3, end) infinite;
+    }
+
+    @keyframes dots {
+      0% {
+        content: '.';
+      }
+
+      33% {
+        content: '..';
+      }
+
+      66% {
+        content: '...';
+      }
+    }
+
+    .divider {
+      text-align: center;
+      margin: 24px 0;
+      position: relative;
+    }
+
+    .divider::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider span {
+      background: #fff;
+      padding: 0 12px;
+      font-size: 12px;
+      color: var(--faint);
+      position: relative;
+    }
+
+    .signup-link {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .signup-link a {
+      color: var(--ochre);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .signup-link a:hover {
+      color: var(--gold);
+      text-decoration: underline;
+    }
+
+    footer {
+      background: var(--earth);
+      padding: 24px 40px;
+      text-align: center;
+    }
+
+    .footer-cr {
+      font-size: 12px;
+      color: rgba(248, 242, 228, .3);
+    }
+
+    @media(max-width:500px) {
+      .card {
+        padding: 36px 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="nav">
+    <a href="index.html" class="nav-logo">Academic <span>Facilitator</span></a>
+    <a href="signup.html" class="btn-outline">Create Account</a>
+  </nav>
+  <div class="kente-stripe"></div>
+  <div class="page-body">
+    <div class="card">
+      <div class="card-eyebrow">Welcome Back</div>
+      <h1 class="card-title">Sign in to <em>your account</em></h1>
+      <p class="card-sub">Access your learning dashboard and course materials.</p>
+      <div class="message" id="message"></div>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <input type="email" id="email" required placeholder="your.email@university.edu" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required placeholder="Enter your password"
+            autocomplete="current-password">
+        </div>
+        <button type="submit" class="submit-btn" id="submitBtn">Log In</button>
+      </form>
+      <div class="divider"><span>New here?</span></div>
+      <div class="signup-link">Don't have an account? <a href="signup.html">Create one</a></div>
+    </div>
+  </div>
+  <div class="kente-stripe"></div>
+  <footer>
+    <div class="footer-cr">Academic Facilitator · RAG-Powered AI Learning for African Universities</div>
+  </footer>
+
+  <script>
+    // ── API URL resolution ────────────────────────────────────────────────────
+    // Dynamically resolved so it works on any machine/IP without hardcoding.
+    const API_URL = window.location.protocol + '//' + window.location.hostname + ':8000';
+
+    // ── Redirect if already logged in ────────────────────────────────────────
+    const existingUser = JSON.parse(localStorage.getItem('user') || 'null');
+    const existingSession = localStorage.getItem('session_id');
+    if (existingSession && existingUser) {
+      redirectByRole(existingUser);
+    }
+
+    function redirectByRole(user) {
+      if (user.email === 'admin@admin.com') window.location.href = 'admin_dashboard.html';
+      else if (user.role === 'lecturer') window.location.href = 'teacher_dashboard.html';
+      else window.location.href = 'student_dashboard.html';
+    }
+
+    // ── Fetch with automatic retry ────────────────────────────────────────────
+    // FIX: ERR_NETWORK_CHANGED happens when the network interface changes
+    // between page-load and form submission (WiFi roaming, DHCP renewal, VPN).
+    // We retry up to 2 times with a short back-off before showing an error.
+    async function fetchWithRetry(url, options, maxRetries = 2) {
+      let lastError;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          return await fetch(url, options);
+        } catch (err) {
+          lastError = err;
+          if (attempt < maxRetries) {
+            // Brief pause before next attempt (500 ms × attempt)
+            await new Promise(r => setTimeout(r, 500 * (attempt + 1)));
+          }
+        }
+      }
+      throw lastError;
+    }
+
+    // ── Login handler ─────────────────────────────────────────────────────────
+    async function handleLogin(event) {
+      event.preventDefault();
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const btn = document.getElementById('submitBtn');
+
+      btn.disabled = true;
+      btn.innerHTML = 'Logging in<span class="retry-dots"></span>';
+
+      try {
+        const response = await fetchWithRetry(
+          `${API_URL}/auth/login`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password }),
+          }
+        );
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          // Persist session
+          localStorage.setItem('session_id', data.session_id);
+          localStorage.setItem('user', JSON.stringify(data.user));
+          showMessage('Login successful! Redirecting…', 'success');
+          setTimeout(() => redirectByRole(data.user), 900);
+        } else {
+          showMessage(data.error || 'Invalid email or password.', 'error');
+          resetBtn();
+        }
+
+      } catch (err) {
+        console.error('Login error:', err);
+
+        // Provide a meaningful message based on the error type
+        const msg = (err.message || '').toLowerCase();
+        if (msg.includes('network') || msg.includes('fetch') || msg.includes('failed')) {
+          showMessage(
+            'Network error — your connection changed or the server is unreachable. Please try again.',
+            'error'
+          );
+        } else {
+          showMessage('Cannot connect to server. Make sure the backend is running.', 'error');
+        }
+        resetBtn();
+      }
+    }
+
+    function resetBtn() {
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = false;
+      btn.textContent = 'Log In';
+    }
+
+    function showMessage(text, type) {
+      const d = document.getElementById('message');
+      d.textContent = text;
+      d.className = `message ${type} active`;
+      if (type === 'error') setTimeout(() => d.classList.remove('active'), 6000);
+    }
+  </script>
+</body>
+
+</html>
